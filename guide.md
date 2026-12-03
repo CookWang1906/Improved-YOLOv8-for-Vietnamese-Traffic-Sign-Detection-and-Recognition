@@ -1,4 +1,3 @@
-
 # HƯỚNG DẪN TRIỂN KHAI DỰ ÁN
 
 ## 1. Giới thiệu
@@ -25,7 +24,7 @@ Các bước chính:
 
 ### Phần mềm
 
-- Python 3.10 hoặc phiên bản tương thích với các thư viện được sử dụng.
+- Python phiên bản mới nhất
 - PyTorch.
 - Ultralytics.
 - OpenCV.
