@@ -1,5 +1,9 @@
-# Data is too big for Github
-data/
+# Local datasets and reference materials
+/data/
+/docs/references/
+
+# Ultralytics training and prediction outputs
+/runs/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
