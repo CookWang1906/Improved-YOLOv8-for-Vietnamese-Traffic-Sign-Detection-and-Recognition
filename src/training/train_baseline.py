@@ -1,45 +1,64 @@
-"""
-Huấn luyện mô hình YOLOv8n Baseline cho bài toán nhận diện biển báo giao thông.
-Hỗ trợ tự động nhận diện thiết bị (GPU hoặc CPU) và lưu kết quả vào thư mục results/runs/.
-"""
+"""Huấn luyện YOLOv8n baseline cho bài toán nhận diện biển báo giao thông."""
 
-from ultralytics import YOLO
+import argparse
 import os
+from pathlib import Path
+
 import torch
+from ultralytics import YOLO
 
-def main():
-    # Đảm bảo thư mục lưu log tồn tại
-    os.makedirs("results/logs", exist_ok=True)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DATA = PROJECT_ROOT / "configs" / "dataset.yaml"
+RUNS_DIR = PROJECT_ROOT / "runs" / "detect"
 
-    print("=== BẮT ĐẦU HUẤN LUYỆN YOLOv8n BASELINE ===")
+def project_path(path: Path) -> Path:
+    return path if path.is_absolute() else PROJECT_ROOT / path
 
-    # Tự động chọn thiết bị: dùng GPU (0) nếu có, ngược lại dùng CPU
-    device_to_use = 0 if torch.cuda.is_available() else "cpu"
-    print(f"Thiết bị đang sử dụng cho huấn luyện: {'GPU (CUDA)' if device_to_use == 0 else 'CPU'}")
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Đường dẫn dataset YAML")
+    args = parser.parse_args()
 
-    # Tải mô hình YOLOv8n pre-trained gốc
-    model = YOLO("yolov8n.pt")
+    data_path = project_path(args.data).resolve()
+    if not data_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy dataset YAML: {data_path}")
 
-    # Thiết lập batch size tự động: dùng 16 cho GPU và 8 cho CPU
-    batch_size = 16 if device_to_use == 0 else 8
+    device = 0 if torch.cuda.is_available() else "cpu"
+    batch_size = -1 if device == 0 else 8
+    workers = 0 if os.name == "nt" else 8
 
-    # Tiến hành huấn luyện và lưu kết quả vào thư mục results/runs/
-    results = model.train(
-        data="configs/dataset.yaml",
+    pretrained_weights = PROJECT_ROOT / "yolov8n.pt"
+    model_source = str(pretrained_weights) if pretrained_weights.is_file() else "yolov8n.pt"
+
+    print("\n=== BẮT ĐẦU HUẤN LUYỆN YOLOv8n BASELINE ===")
+    print(f"Dataset: {data_path}")
+    print(f"Thiết bị: {'CUDA:0 (batch tự động)' if device == 0 else 'CPU (batch=8)'}")
+
+    model = YOLO(model_source)
+    model.train(
+        data=str(data_path),
         epochs=50,
         imgsz=640,
         batch=batch_size,
-        device=device_to_use,
+        device=device,
+        workers=workers,
         optimizer="AdamW",
         lr0=0.01,
-        project="results/runs",
+        project=str(RUNS_DIR),
         name="baseline_yolov8n",
         save=True,
-        verbose=True
+        verbose=True,
     )
 
-    print("=== HOÀN TẤT HUẤN LUYỆN BASELINE ===")
-    print("Kết quả và trọng số đã được lưu tại: results/runs/baseline_yolov8n")
+    run_dir = Path(model.trainer.save_dir).resolve()
+    best_weights = run_dir / "weights" / "best.pt"
+    if not best_weights.is_file():
+        raise FileNotFoundError(f"Huấn luyện xong nhưng không tìm thấy best.pt: {best_weights}")
+
+    print("\n=== HUẤN LUYỆN BASELINE HOÀN TẤT ===")
+    print(f"Thư mục run: {run_dir}")
+    print(f"Best weights: {best_weights}")
+
 
 if __name__ == "__main__":
     main()

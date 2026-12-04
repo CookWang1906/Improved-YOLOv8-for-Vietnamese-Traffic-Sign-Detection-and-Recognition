@@ -1,37 +1,76 @@
-#!/usr/bin/env python3
-"""
-Evaluation Script for YOLOv8 Baseline Model on Test Set.
-"""
+"""Đánh giá trọng số YOLOv8 baseline trên tập test."""
 
-from ultralytics import YOLO
+import argparse
 import os
+from pathlib import Path
 
-def main():
-    print("=== ĐÁNH GIÁ MÔ HÌNH YOLOv8 BASELINE TRÊN TEST SET ===")
+import torch
+from ultralytics import YOLO
 
-    # Path to trained baseline best weights
-    weights_path = "results/runs/baseline_yolov8n/weights/best.pt"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DATA = PROJECT_ROOT / "configs" / "dataset.yaml"
+DEFAULT_WEIGHTS = (
+    PROJECT_ROOT
+    / "runs"
+    / "detect"
+    / "baseline_yolov8n"
+    / "weights"
+    / "best.pt"
+)
 
-    if not os.path.exists(weights_path):
-        print(f"Không tìm thấy trọng số tại {weights_path}. Vui lòng huấn luyện baseline trước.")
-        return
+def project_path(path: Path) -> Path:
+    return path if path.is_absolute() else PROJECT_ROOT / path
 
-    model = YOLO(weights_path)
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Đường dẫn dataset YAML")
+    parser.add_argument(
+        "--weights",
+        type=Path,
+        default=DEFAULT_WEIGHTS,
+        help="Đường dẫn checkpoint; mặc định dùng best.pt của baseline",
+    )
+    parser.add_argument("--imgsz", type=int, default=640, help="Kích thước ảnh khi đánh giá")
+    args = parser.parse_args()
 
-    # Validate/Test on test split defined in dataset.yaml
+    data_path = project_path(args.data).resolve()
+    weights_path = project_path(args.weights).resolve()
+    if not data_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy dataset YAML: {data_path}")
+    if not weights_path.is_file():
+        raise FileNotFoundError(
+            f"Không tìm thấy trọng số: {weights_path}. "
+            "Hãy train baseline trước hoặc truyền đúng đường dẫn bằng --weights."
+        )
+    if args.imgsz <= 0:
+        parser.error("--imgsz must be a positive integer")
+
+    device = 0 if torch.cuda.is_available() else "cpu"
+    workers = 0 if os.name == "nt" else 8
+
+    print("\n=== ĐÁNH GIÁ YOLOv8 BASELINE TRÊN TẬP TEST ===")
+    print(f"Trọng số: {weights_path}")
+    print(f"Dataset: {data_path}")
+    print(f"Thiết bị: {'CUDA:0' if device == 0 else 'CPU'}")
+
+    model = YOLO(str(weights_path))
     metrics = model.val(
-        data="configs/dataset.yaml",
+        data=str(data_path),
         split="test",
-        imgsz=640,
+        imgsz=args.imgsz,
         batch=8,
-        device="cpu"
+        device=device,
+        workers=workers,
+        project=str(PROJECT_ROOT / "runs" / "eval"),
+        name=f"{weights_path.parent.parent.name}_test",
     )
 
-    print("=== KẾT QUẢ ĐÁNH GIÁ ===")
+    print("\n=== KẾT QUẢ TEST ===")
     print(f"mAP@50: {metrics.box.map50:.4f}")
     print(f"mAP@50:95: {metrics.box.map:.4f}")
-    print(f"Precision: {metrics.box.p.mean():.4f}")
-    print(f"Recall: {metrics.box.r.mean():.4f}")
+    print(f"Precision: {metrics.box.mp:.4f}")
+    print(f"Recall: {metrics.box.mr:.4f}")
+
 
 if __name__ == "__main__":
     main()
