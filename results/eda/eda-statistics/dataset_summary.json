@@ -1,0 +1,16 @@
+{
+  "raw_data_root": "D:\\Programming\\.vscode\\Coding\\Data Science\\Improved-YOLOv8-for-Vietnamese-Traffic-Sign-Detection-and-Recognition\\data\\raw-data",
+  "image_count": 3216,
+  "image_size_count": 3216,
+  "image_read_error_count": 0,
+  "label_file_count": 3216,
+  "label_read_error_count": 0,
+  "class_count": 52,
+  "classes_with_objects": 52,
+  "object_count": 8334,
+  "ignored_label_row_count": 0,
+  "split_counts": {
+    "split_dataset\\test_files.txt": 639,
+    "split_dataset\\train_files.txt": 2552
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "image_count": 3216,
+  "label_count": 3216,
+  "matched_count": 3216,
+  "images_without_labels": 0,
+  "labels_without_images": 0,
+  "empty_labels": 25,
+  "valid_label_count": 3191,
+  "invalid_label_count": 25,
+  "duplicate_bbox_count": 0
+}
