@@ -1,7 +1,8 @@
-path: ../data/processed-data
+path: D:/Programming/.vscode/Coding/Data Science/Improved-YOLOv8-for-Vietnamese-Traffic-Sign-Detection-and-Recognition/data/processed-data
 train: train/images
 val: val/images
 test: test/images
+
 names:
   0: W.224
   1: W.205c
