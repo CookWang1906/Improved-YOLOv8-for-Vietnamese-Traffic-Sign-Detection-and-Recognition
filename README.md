@@ -59,7 +59,10 @@ pip install ultralytics opencv-python numpy pandas matplotlib seaborn scikit-lea
 ### 3. Huấn luyện mô hình (trên CPU)
 ```bash
 # Baseline (imgsz=640)
-yolo detect train model=yolov8n.pt data=configs/dataset.yaml imgsz=640 epochs=50 batch=8 device=cpu
+python src/training/train_baseline.py
+
+# Đánh giá baseline trên tập test sau khi huấn luyện hoàn tất
+python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n/weights/best.pt"
 
 # Imgsz=1024
 yolo detect train model=yolov8n.pt data=configs/dataset.yaml imgsz=1024 epochs=50 batch=8 device=cpu
@@ -85,7 +88,8 @@ streamlit run app/main.py
 - `configs/` - Cấu hình dataset (`dataset.yaml`).
 - `data/raw-data/` - Dữ liệu thô (tải từ Kaggle).
 - `data/processed-data/` - Dữ liệu đã chuẩn hóa (train/val/test).
-- `results/` - Log huấn luyện, biểu đồ, bảng metrics.
+- `runs/` - Trọng số, log và biểu đồ do Ultralytics tạo khi train/eval.
+- `results/` - Log và bảng tổng hợp của dự án.
 - `notebooks/` - Jupyter Notebook EDA & Preparation.
 
 ---
