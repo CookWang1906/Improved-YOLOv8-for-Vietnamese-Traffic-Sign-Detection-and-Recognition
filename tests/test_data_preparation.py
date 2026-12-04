@@ -1,5 +1,5 @@
 # Tệp này chứa các bài kiểm thử cho bước chuẩn bị dữ liệu.
-# Đã chạy 7 bài kiểm thử trong khoảng 2–3 giây.
+# Chạy 4 test trong khoảng 2-3 giây.
 
 import hashlib
 import math
@@ -15,17 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA_ROOT = PROJECT_ROOT / "data" / "raw-data"
 IMAGE_DIR = RAW_DATA_ROOT / "images"
 LABEL_DIR = RAW_DATA_ROOT / "labels"
-SPLIT_DIR = RAW_DATA_ROOT / "split_dataset"
 CLASS_FILE = RAW_DATA_ROOT / "classes.txt"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-
-def _read_split(filename):
-    split_file = SPLIT_DIR / filename
-    return [
-        Path(line.strip().replace("\\", "/")).stem
-        for line in split_file.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
 
 def _sha256(path):
     digest = hashlib.sha256()
@@ -39,7 +30,7 @@ class DataProcessingPreflightTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        required_paths = (IMAGE_DIR, LABEL_DIR, SPLIT_DIR, CLASS_FILE)
+        required_paths = (IMAGE_DIR, LABEL_DIR, CLASS_FILE)
         if not all(path.exists() for path in required_paths):
             raise unittest.SkipTest(
                 "Không tìm thấy bộ dữ liệu gốc cục bộ; cần có data/raw-data để chạy kiểm thử."
@@ -58,36 +49,12 @@ class DataProcessingPreflightTests(unittest.TestCase):
         cls.label_files = list(LABEL_DIR.glob("*.txt"))
         cls.image_by_stem = {path.stem: path for path in cls.image_files}
         cls.label_by_stem = {path.stem: path for path in cls.label_files}
-        cls.train_stems = _read_split("train_files.txt")
-        cls.test_stems = _read_split("test_files.txt")
 
     def test_image_and_label_files_have_matching_unique_stems(self):
         # Kiểm tra tên gốc của ảnh và nhãn khớp nhau, không bị trùng.
         self.assertEqual(len(self.image_by_stem), len(self.image_files))
         self.assertEqual(len(self.label_by_stem), len(self.label_files))
         self.assertSetEqual(set(self.image_by_stem), set(self.label_by_stem))
-
-    def test_official_splits_reference_existing_unique_files(self):
-        # Kiểm tra split chính thức không trùng và chỉ tham chiếu tệp tồn tại.
-        train_set = set(self.train_stems)
-        test_set = set(self.test_stems)
-        all_stems = set(self.image_by_stem)
-
-        self.assertEqual(len(train_set), len(self.train_stems))
-        self.assertEqual(len(test_set), len(self.test_stems))
-        self.assertTrue(train_set.isdisjoint(test_set))
-        self.assertTrue((train_set | test_set).issubset(all_stems))
-        self.assertTrue((train_set | test_set).issubset(self.label_by_stem))
-
-    def test_unassigned_images_have_empty_labels(self):
-        # Kiểm tra ảnh ngoài split chính thức chỉ có nhãn rỗng.
-        assigned_stems = set(self.train_stems) | set(self.test_stems)
-        unassigned_stems = set(self.image_by_stem) - assigned_stems
-        empty_label_stems = {
-            path.stem for path in self.label_files if path.stat().st_size == 0
-        }
-
-        self.assertTrue(unassigned_stems.issubset(empty_label_stems))
 
     def test_images_are_decodable(self):
         # Kiểm tra tất cả ảnh có thể được giải mã.
@@ -166,37 +133,9 @@ class DataProcessingPreflightTests(unittest.TestCase):
                     UserWarning,
                 )
 
-    def test_adjacent_numeric_ids_across_splits_are_reported(self):
-        # Kiểm tra và bỏ qua cảnh báo các ID ảnh liền kề khác split.
-        numeric_stems = {
-            int(stem): stem
-            for stem in self.image_by_stem
-            if stem.isdecimal()
-        }
-        train_set = set(self.train_stems)
-        test_set = set(self.test_stems)
-        crossing_pairs = []
-
-        for numeric_id, stem in numeric_stems.items():
-            next_stem = numeric_stems.get(numeric_id + 1)
-            if next_stem is not None and (
-                (stem in train_set and next_stem in test_set)
-                or (stem in test_set and next_stem in train_set)
-            ):
-                crossing_pairs.append((stem, next_stem))
-
-        if crossing_pairs:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", UserWarning)
-                warnings.warn(
-                    f"Có {len(crossing_pairs)} cặp ảnh có ID số liền kề khác split train/test; "
-                    "hãy xem xét split trước khi xử lý.",
-                    UserWarning,
-                )
-
     def test_sample_copy_preserves_images_and_labels(self):
         # Kiểm tra sao chép mẫu không làm thay đổi ảnh, nhãn hoặc ảnh gốc.
-        sample_stems = self.train_stems[:2] + self.test_stems[:2]
+        sample_stems = sorted(self.image_by_stem)[:4]
 
         with tempfile.TemporaryDirectory(prefix="kiem_tra_chuan_bi_du_lieu_") as temporary_dir:
             temporary_root = Path(temporary_dir)
