@@ -389,7 +389,6 @@ def assign_splits(
     rng.shuffle(groups)
     groups.sort(key=len, reverse=True)
     current_counts = [0, 0, 0]
-    assignments: dict[str, int] = {}
     for group in groups:
         group_size = len(group)
 
@@ -405,7 +404,6 @@ def assign_splits(
         current_counts[selected_split] += group_size
         for decision in group:
             decision.split = SPLIT_NAMES[selected_split]
-            assignments[decision.stem] = selected_split
 
     return dict(zip(SPLIT_NAMES, current_counts))
 
@@ -544,3 +542,68 @@ def create_split_dataset(
         encoding="utf-8",
     )
     return summary
+
+
+def main() -> None:
+    import argparse
+
+    project_root = Path(__file__).resolve().parents[1]
+
+    parser = argparse.ArgumentParser(
+        description="Prepare train/val/test data after EDA.",
+    )
+    parser.add_argument("--raw-data", type=Path, default=project_root / "data" / "raw-data")
+    parser.add_argument("--eda-check", type=Path, default=project_root / "results" / "eda-check")
+    parser.add_argument("--eda-statistics", type=Path, default=project_root / "results" / "eda-statistics")
+    parser.add_argument("--output-dir", type=Path, default=project_root / "data" / "processed-data")
+    parser.add_argument("--dataset-yaml", type=Path, default=project_root / "configs" / "dataset.yaml")
+    parser.add_argument("--blur-threshold", type=float, default=0.0)
+    parser.add_argument("--keep-empty-labels", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--train-ratio", type=float, default=0.70)
+    parser.add_argument("--val-ratio", type=float, default=0.15)
+    parser.add_argument("--test-ratio", type=float, default=0.15)
+    parser.add_argument("--near-duplicate-threshold", type=int, default=4)
+    args = parser.parse_args()
+
+    def project_path(path: Path) -> Path:
+        return path if path.is_absolute() else project_root / path
+
+    raw_data = project_path(args.raw_data).resolve()
+    eda_check = project_path(args.eda_check).resolve()
+    eda_statistics = project_path(args.eda_statistics).resolve()
+    output_dir = project_path(args.output_dir).resolve()
+    dataset_yaml = project_path(args.dataset_yaml).resolve()
+
+    eda_results = load_eda_results(eda_check, eda_statistics, raw_data)
+    decisions = analyze_dataset(
+        raw_data / "images",
+        raw_data / "labels",
+        eda_results,
+        blur_threshold=args.blur_threshold,
+        exclude_empty_labels=not args.keep_empty_labels,
+    )
+    assign_splits(
+        decisions,
+        seed=args.seed,
+        train_ratio=args.train_ratio,
+        val_ratio=args.val_ratio,
+        test_ratio=args.test_ratio,
+        near_duplicate_threshold=args.near_duplicate_threshold,
+    )
+    summary = create_split_dataset(
+        decisions=decisions,
+        eda_results=eda_results,
+        output_dir=output_dir,
+        dataset_yaml_path=dataset_yaml,
+        blur_threshold=args.blur_threshold,
+        exclude_empty_labels=not args.keep_empty_labels,
+        random_seed=args.seed,
+        split_ratios=(args.train_ratio, args.val_ratio, args.test_ratio),
+        near_duplicate_threshold=args.near_duplicate_threshold,
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
