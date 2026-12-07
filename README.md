@@ -1,96 +1,118 @@
 # Nghiên cứu và cải tiến YOLOv8 trong phát hiện và nhận diện biển báo giao thông Việt Nam
 
-## Mô tả dự án
-Dự án nghiên cứu và triển khai các phương pháp cải tiến kiến trúc YOLOv8 cho bài toán phát hiện và nhận diện biển báo giao thông trên dữ liệu thực tế tại Việt Nam.
+Repository nghiên cứu YOLOv8n cho 52 lớp biển báo giao thông Việt Nam, gồm tiền xử lý dữ liệu, huấn luyện baseline, đánh giá và lộ trình triển khai ứng dụng demo.
 
-- **Thành viên:** Trần Quốc Hoàng (3123580015)
-- **Thời gian thực hiện:** 2026 - 2027
-- **Môi trường:** Python 3.12.7, chạy trên CPU (không có GPU NVIDIA)
+- Sinh viên thực hiện: Trần Quốc Hoàng - 3123580015
+- Năm thực hiện: 2026-2027
+- Môi trường kiểm chứng: Windows, Python 3.12.7
+- Thư viện chính: PyTorch CPU/CUDA, Ultralytics, OpenCV, Streamlit
 
-## Mục tiêu nghiên cứu
-- Khảo sát và cải tiến kiến trúc YOLOv8 để tăng khả năng nhận diện vật thể nhỏ (biển báo giao thông) trong các điều kiện phức tạp.
-- Đánh giá tác động của tầng P2 Head, Augmentation (Blur) và hàm loss Wise-IoU đến hiệu năng mô hình.
-- Triển khai ứng dụng demo Streamlit cho phép tải ảnh/video và thực hiện nhận diện trực tiếp.
+## Trạng thái triển khai
 
-## Quy trình thực thi tổng thể
+| Hạng mục | Trạng thái | Ghi chú |
+|---|---|---|
+| EDA dữ liệu | Đã có | 3,216 ảnh, 3,216 nhãn, 52 lớp, 8,334 đối tượng |
+| Chuẩn bị dữ liệu | Đã có | Chia train/val/test và loại bỏ nhãn rỗng, ảnh trùng, ảnh mờ |
+| Baseline YOLOv8n 640 | Đã huấn luyện | Có trọng số `best.pt`, log và kết quả eval |
+| YOLOv8n 1024 | Đã huấn luyện | Có trọng số `best.pt`, log và kết quả eval |
+| P2 Head | Chưa triển khai | Chưa có mô hình/mã huấn luyện riêng |
+| Blur/augmentation ablation | Chưa triển khai | Chưa có cấu hình thí nghiệm hoàn chỉnh |
+| Wise-IoU loss | Chưa triển khai | Chưa có mã loss hoặc ablation |
+| Robustness/OOD test | Chưa triển khai | Chưa có bộ dữ liệu nhiễu tiêu chuẩn |
+| Streamlit demo | Chưa hoàn thiện | `app/main.py` hiện chưa có mã ứng dụng |
+| Unit test tiền xử lý | Đã đạt | 8/8 test data preparation đang pass |
+
+### Kết quả đã có
+
+Hai lần đánh giá baseline dùng cùng tập test gồm 477 ảnh và 1,289 đối tượng:
+
+| Mô hình | Precision | Recall | mAP@50 | mAP@50-95 |
+|---|---:|---:|---:|---:|
+| YOLOv8n, 640 | 0.8794 | 0.9025 | 0.9495 | 0.7354 |
+| YOLOv8n, 1024 | 0.9471 | 0.9093 | 0.9654 | 0.7586 |
+
+Mô hình 1024 cải thiện tổng thể, nhất là Precision (+0.0677) và mAP@50-95 (+0.0232). Kết luận chi tiết trong [docs/model-comparison-yolov8n.md](docs/model-comparison-yolov8n.md).
+
+## Cấu trúc thư mục
+
 ```text
-Dataset (Kaggle VN Traffic Signs)
-      |
-      v
-Data Inspection & Preprocessing (EDA, chia train/val/test 70/15/15)
-      |
-      v
-Huấn luyện YOLOv8n Baseline (imgsz=640, CPU)
-      |
-      v
-Huấn luyện YOLOv8n (imgsz=1024)
-      |
-      v
-Xây dựng YOLOv8n-P2 (thêm P2 Head)
-      |
-      v
-Ablation Study (đánh giá P2, Augmentation, Loss)
-      |
-      v
-Đánh giá hiệu năng (mAP, Precision, Recall, FPS, Parameters)
-      |
-      v
-Triển khai ứng dụng Streamlit (Image / Video / Webcam)
-      |
-      v
-Kết quả và Báo cáo nghiên cứu
+.
+├── app/                 # Streamlit demo; đang chờ triển khai
+├── configs/             # Cấu hình dataset YOLO
+├── data/
+│   ├── raw-data/        # Dataset gốc
+│   └── processed-data/  # train/val/test đã chuẩn hóa
+├── docs/                # Tài liệu nghiên cứu và báo cáo
+├── exps/                # Dự trữ thí nghiệm
+├── notebooks/           # EDA và data preparation
+├── results/
+│   ├── eda/             # Kết quả kiểm tra và thống kê dữ liệu
+│   ├── logs/            # Log huấn luyện/đánh giá
+│   └── figures/tables/  # Biểu đồ và bảng kết quả
+├── runs/
+│   ├── detect/          # Trọng số và output huấn luyện
+│   └── eval/            # Output đánh giá trên test
+├── src/
+│   ├── data_preparation.py
+│   └── training/        # Train/eval baseline
+└── tests/               # Unit test dữ liệu và mô hình
 ```
 
-## Cách chạy dự án (Step-by-step)
+## Cài đặt
 
-### 1. Khởi tạo môi trường
-```bash
+```powershell
 python -m venv .venv
-.venv\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install ultralytics opencv-python numpy pandas matplotlib seaborn scikit-learn streamlit pillow pyyaml tqdm
+.\\.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+python versions.py
 ```
 
-### 2. Chuẩn bị dữ liệu
-- Tải dataset từ: https://www.kaggle.com/datasets/maitam/vietnamese-traffic-signs/data
-- Giải nén vào thư mục `data/raw-data/`
-- Chạy preprocessing để tạo cấu trúc `data/processed-data/` (train/val/test).
+Tải dataset từ Kaggle, giải nén vào `data/raw-data/` và giữ cấu trúc `images/`, `labels/`, `classes.txt`.
 
-### 3. Huấn luyện mô hình (trên CPU)
-```bash
-# Baseline (imgsz=640)
+## Chuẩn bị dữ liệu
+
+Các notebook sau mô tả quy trình EDA và tiền xử lý:
+
+- `notebooks/01_eda_check.ipynb`
+- `notebooks/01_eda_statistics.ipynb`
+- `notebooks/02_data_preparation.ipynb`
+
+Mã tiền xử lý trong `src/data_preparation.py` hỗ trợ kiểm tra EDA, loại lỗi nhãn, phát hiện ảnh trùng/gần trùng, đo độ mờ và tạo dữ liệu train/val/test. Luồng này chưa được bọc thành CLI đầy đủ; hiện nên chạy qua notebook hoặc import các hàm trong mã nguồn.
+
+Cấu hình dataset được viết tại [configs/dataset.yaml](configs/dataset.yaml), trỏ đến `data/processed-data/`.
+
+## Huấn luyện và đánh giá baseline
+
+```powershell
+# Huấn luyện YOLOv8n 640
 python src/training/train_baseline.py
 
-# Đánh giá baseline trên tập test sau khi huấn luyện hoàn tất
+# Đánh giá trọng số baseline 640
 python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n/weights/best.pt"
 
-# Imgsz=1024
-yolo detect train model=yolov8n.pt data=configs/dataset.yaml imgsz=1024 epochs=50 batch=8 device=cpu
-
-# P2 Head (Mô hình cải tiến)
-yolo detect train model=yolov8n.pt data=configs/dataset.yaml imgsz=1024 epochs=50 batch=8 device=cpu
+# Đánh giá mô hình 1024
+python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n_1024/weights/best.pt" --imgsz 1024
 ```
 
-### 4. Chạy ứng dụng Streamlit
-```bash
-streamlit run app/main.py
+Script huấn luyện hiện chỉ cung cấp cấu hình baseline 640. Việc huấn luyện 1024 nên được chuyển sang script/cấu hình CLI riêng để tái lập thí nghiệm.
+
+## Kiểm tra
+
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q src app tests
 ```
 
-## Kết quả dự kiến
-- **Mô hình Baseline:** mAP@50 trên tập test phù hợp với mức tham chiếu.
-- **Mô hình P2 Head:** Meningkat mAP trên nhóm vật thể nhỏ (~+4-5% tương so với Baseline).
-- **Mô hình Full (P2 + Augmentation + Wise-IoU):** Tối ưu cân bằng giữa độ chính xác và chi phí tính toán.
-- **Ứng dụng Streamlit:** Hỗ trợ nhận diện trên ảnh, video và webcam kèm thông tin bounding box.
+Kết quả hiện tại: 8 test tiền xử lý pass. `tests/test_baseline_model.py` chỉ kiểm tra tải/khởi tạo mô hình và hiện xóa `yolov8n.pt` sau kiểm thử; cần thay bằng test không tải trọng số mạng hoặc dùng fixture cố định.
 
-## Cấu trúc thư mục quan trọng
-- `src/` - Mã nguồn xử lý dữ liệu và huấn luyện.
-- `app/` - Ứng dụng Streamlit (`main.py`).
-- `configs/` - Cấu hình dataset (`dataset.yaml`).
-- `data/raw-data/` - Dữ liệu thô (tải từ Kaggle).
-- `data/processed-data/` - Dữ liệu đã chuẩn hóa (train/val/test).
-- `runs/` - Trọng số, log và biểu đồ do Ultralytics tạo khi train/eval.
-- `results/` - Log và bảng tổng hợp của dự án.
-- `notebooks/` - Jupyter Notebook EDA & Preparation.
+## Thí nghiệm chưa hoàn thiện
 
----
-*Dự án hoàn thành khi: Dataset chuẩn hóa, các thí nghiệm ablation thực hiện, ứng dụng Streamlit hoạt động, báo cáo nộp.*
+- Triển khai P2 Head và kiểm tra tham số/FLOPs/FPS.
+- Ablation P2, blur augmentation và Wise-IoU.
+- Chia nhỏ đánh giá theo kích thước bounding box và nhóm lớp hiếm.
+- Chạy lặp nhiều seed và báo độ lệch.
+- Benchmark cùng `imgsz`, batch, thiết bị và số lần lặp.
+- Xây dựng Streamlit: tải ảnh/video, chọn checkpoint, webcam, hiển thị confidence.
+- Thêm test cấu hình, CLI, smoke test mô hình và test ứng dụng.
+
+Danh sách công việc chi tiết và thứ tự ưu tiên trong [tasks.md](tasks.md).
