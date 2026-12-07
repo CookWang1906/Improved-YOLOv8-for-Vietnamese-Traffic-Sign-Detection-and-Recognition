@@ -5,20 +5,19 @@ Kiểm tra khởi tạo mô hình YOLOv8n và tự động dọn dẹp tệp tr�
 
 from ultralytics import YOLO
 import os
+import tempfile
 
 def main():
-    # Khai báo đường dẫn tệp trọng số tạm thời tải về khi kiểm thử
-    weight_file = "yolov8n.pt"
-
-    print("Đang kiểm tra khởi tạo mô hình YOLOv8n...")
-    model = YOLO(weight_file)
-    print("Khởi tạo mô hình thành công!")
-    print(model)
-
-    # Tự động xóa tệp trọng số tạm sau khi kiểm tra xong để giải phóng dung lượng
-    if os.path.exists(weight_file):
-        os.remove(weight_file)
-        print(f"Đã tự động xóa tệp tạm: {weight_file}")
+    original_directory = os.getcwd()
+    with tempfile.TemporaryDirectory(prefix="yolov8-smoke-") as temporary_directory:
+        try:
+            os.chdir(temporary_directory)
+            print("Đang kiểm tra khởi tạo mô hình YOLOv8n...")
+            model = YOLO("yolov8n.pt")
+            print("Khởi tạo mô hình thành công!")
+            print(model)
+        finally:
+            os.chdir(original_directory)
 
 if __name__ == "__main__":
     main()

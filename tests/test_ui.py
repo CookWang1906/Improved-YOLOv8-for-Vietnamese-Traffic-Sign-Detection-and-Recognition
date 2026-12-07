@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from app.components.ui import render_results_table, render_sidebar_settings
 
@@ -40,17 +40,69 @@ class ResultsTableTests(unittest.TestCase):
             patch("app.components.ui.st.sidebar.header"),
             patch(
                 "app.components.ui.st.sidebar.radio",
-                side_effect=["cpu", 640],
+                return_value=640,
             ) as radio,
+            patch("app.components.ui.render_device_selector", return_value="cpu"),
             patch("app.components.ui.st.sidebar.selectbox") as selectbox,
             patch("app.components.ui.st.sidebar.slider", return_value=0.25),
         ):
             settings = render_sidebar_settings(["cpu", "cuda:0"], "cpu", 640, 0.25)
 
         self.assertEqual(settings, ("cpu", 640, 0.25))
-        self.assertEqual(radio.call_count, 2)
+        self.assertEqual(radio.call_count, 1)
         selectbox.assert_not_called()
-        self.assertTrue(all(call.kwargs["horizontal"] for call in radio.call_args_list))
+        self.assertTrue(radio.call_args.kwargs["horizontal"])
+
+    def test_cpu_button_switches_back_from_cuda(self):
+        from app.components.ui import render_device_selector
+
+        left = Mock()
+        right = Mock()
+        left.button.return_value = True
+        right.button.return_value = False
+        session_state = {}
+
+        with (
+            patch("app.components.ui.st.sidebar.markdown"),
+            patch("app.components.ui.st.sidebar.columns", return_value=(left, right)),
+            patch("app.components.ui.st.sidebar.caption"),
+            patch("app.components.ui.st.session_state", session_state),
+        ):
+            render_device_selector("cuda:0", True)
+            left.button.assert_called_once()
+            left.button.call_args.kwargs["on_click"]()
+
+        self.assertEqual(session_state["device"], "cpu")
+
+    def test_cpu_button_is_selected_but_enabled_by_default(self):
+        from app.components.ui import render_device_selector
+
+        left = Mock()
+        right = Mock()
+        session_state = {"device": "cpu"}
+
+        with (
+            patch("app.components.ui.st.sidebar.markdown"),
+            patch("app.components.ui.st.sidebar.columns", return_value=(left, right)),
+            patch("app.components.ui.st.session_state", session_state),
+        ):
+            render_device_selector("cpu", False)
+
+        self.assertEqual(left.button.call_args.args[0], "✅ cpu")
+        self.assertFalse(left.button.call_args.kwargs.get("disabled", False))
+
+    def test_reset_button_has_callback(self):
+        from app.components.ui import render_reset_button
+
+        callback = Mock()
+        with (
+            patch("app.components.ui.st.sidebar.divider"),
+            patch("app.components.ui.st.sidebar.button") as button,
+        ):
+            render_reset_button(on_click=callback)
+
+        button.assert_called_once()
+        self.assertIs(button.call_args.kwargs["on_click"], callback)
 
 
 if __name__ == "__main__":
