@@ -1,3 +1,4 @@
+# File kiểm tra phiên bản của các gói Python được cài đặt trong môi trường hiện tại.
 import sys
 from importlib.metadata import PackageNotFoundError, version
 
