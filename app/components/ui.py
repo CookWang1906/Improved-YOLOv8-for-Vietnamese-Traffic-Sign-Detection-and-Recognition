@@ -42,14 +42,14 @@ def render_results_table(
     if "ID" in existing_cols:
         column_config["ID"] = st.column_config.NumberColumn(
             "ID",
-            width="small",
+            width=55,
             format="%d",
         )
 
     if "Độ tin cậy (%)" in existing_cols:
         column_config["Độ tin cậy (%)"] = st.column_config.NumberColumn(
             "Độ tin cậy (%)",
-            width="small",
+            width=135,
             format="%.1f",
         )
 
@@ -62,23 +62,42 @@ def render_results_table(
     # Streamlit 1.52.2 raises TypeError for Column(alignment=...).
     # Pandas Styler lets us preserve the requested cell alignment without
     # relying on that unsupported column_config argument.
-    styled_df = df.style.set_properties(**{"text-align": "center"})
+    styled_df = df.style.set_properties(
+        **{
+            "text-align": "center",
+            "vertical-align": "middle",
+        }
+    )
 
     if "Tên biển báo" in existing_cols:
         styled_df = styled_df.set_properties(
             subset=["Tên biển báo"],
-            **{"text-align": "left"},
+            **{
+                "text-align": "left",
+                "vertical-align": "middle",
+            },
         )
 
     if "Thời gian suy luận (ms)" in existing_cols:
         styled_df = styled_df.set_properties(
             subset=["Thời gian suy luận (ms)"],
-            **{"text-align": "right"},
+            **{
+                "text-align": "right",
+                "vertical-align": "middle",
+            },
         )
 
     # Center the header labels as well as the body cells.
     styled_df = styled_df.set_table_styles(
-        [{"selector": "th", "props": [("text-align", "center")]}],
+        [
+            {
+                "selector": "th",
+                "props": [
+                    ("text-align", "center"),
+                    ("vertical-align", "middle"),
+                ],
+            }
+        ],
         overwrite=False,
     )
 
