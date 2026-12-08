@@ -116,7 +116,7 @@ def render_results_table(
     </style>
     """
 
-    responsive_rules = "\\n".join(column_width_rules + alignment_rules)
+    responsive_rules = "\n".join(column_width_rules + alignment_rules)
     st.markdown(
         f"{custom_css}<style>{responsive_rules}</style>"
         f'<div class="results-table-wrap">{table_html}</div>',
