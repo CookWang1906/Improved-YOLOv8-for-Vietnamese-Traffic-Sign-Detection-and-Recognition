@@ -1,5 +1,7 @@
 """UI components for rendering tables and media."""
 
+from typing import Any
+
 import pandas as pd
 import streamlit as st
 
@@ -222,6 +224,11 @@ def render_sidebar_settings(
         resolved_conf = float(current_imgsz)
         resolved_cuda = bool(current_conf)
 
+    # Guard against stale or invalid session values before passing them to widgets.
+    if resolved_imgsz not in (640, 1024):
+        resolved_imgsz = 640
+    resolved_conf = min(max(resolved_conf, 0.0), 1.0)
+
     st.sidebar.header("⚙️ Inference Settings")
 
     device = render_device_selector(resolved_device, resolved_cuda)
@@ -297,7 +304,7 @@ def render_image_uploader() -> list:
         key=f"image_uploader_{upload_version}",
     )
 
-def render_video_uploader() -> bytes | None:
+def render_video_uploader() -> Any | None:
     """Render video uploader."""
     upload_version = st.session_state.get("video_upload_version", 0)
     return st.file_uploader(
