@@ -7,8 +7,14 @@
 !/data/raw-data/classes_en.txt
 !/data/raw-data/classes_vie.txt
 
+# Documentation and references; keep the references for the project
+docs/references/
+
 # Uploaded and cached model checkpoints
 /app/model_checkpoints/
+
+# Log files; keep the logs for debugging and analysis
+results/logs/
 
 # Keep trained weights, but not other Ultralytics run outputs
 /runs/*
