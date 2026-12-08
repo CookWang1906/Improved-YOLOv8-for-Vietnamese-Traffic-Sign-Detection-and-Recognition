@@ -55,6 +55,7 @@ class ModelManager:
         self._current_device = None
         self._display_name = None
         self._uploaded_filename: str | None = None
+        self._pending_upload_bytes: bytes | None = None
         self._default_checkpoint_path: Path | None = None
 
     @staticmethod
@@ -273,6 +274,11 @@ class ModelManager:
 
     def load_model(self, weights_bytes: bytes | None, device: str) -> YOLO:
         """Load an uploaded, local default, or verified release checkpoint."""
+        # Keep the just-selected upload available even if a later Streamlit rerun
+        # temporarily supplies no bytes from session state.
+        if weights_bytes is None and self._pending_upload_bytes is not None:
+            weights_bytes = self._pending_upload_bytes
+
         if weights_bytes:
             weights_path, digest = self._archive_checkpoint(weights_bytes)
             # Always bind the visible label to the active uploaded checkpoint.
@@ -310,6 +316,7 @@ class ModelManager:
         self._current_device = None
         self._display_name = None
         self._uploaded_filename = None
+        self._pending_upload_bytes = None
 
     def render_uploader(self) -> bytes | None:
         """Render model uploader in sidebar and return selected checkpoint bytes."""
@@ -340,6 +347,7 @@ class ModelManager:
                 return None
 
             self._uploaded_filename = Path(weights_file.name).name
+            self._pending_upload_bytes = file_bytes
             self._display_name = self._uploaded_filename
             st.success(f"✅ Model loaded: {self._uploaded_filename}")
             return file_bytes
