@@ -33,7 +33,7 @@ def render_results_table(
     df = df[existing_cols]
 
     # Use a responsive HTML table instead of st.dataframe.
-    # The fixed layout and wrapping keep every column visible on narrow screens.
+    # st.html ensures CSS is interpreted as HTML/CSS instead of Markdown text.
     width_percentages = {
         "ID": 8,
         "Ảnh": 15,
@@ -73,7 +73,7 @@ def render_results_table(
         float_format=lambda value: f"{value:.1f}",
     )
 
-    custom_css = """
+    responsive_css = """
     <style>
     .results-table-wrap {
         width: 100%;
@@ -117,11 +117,12 @@ def render_results_table(
     """
 
     responsive_rules = "\n".join(column_width_rules + alignment_rules)
-    st.markdown(
-        f"{custom_css}<style>{responsive_rules}</style>"
-        f'<div class="results-table-wrap">{table_html}</div>',
-        unsafe_allow_html=True,
+    table_component = (
+        responsive_css
+        + f"<style>{responsive_rules}</style>"
+        + f'<div class="results-table-wrap">{table_html}</div>'
     )
+    st.html(table_component, width="stretch")
 
     # Download CSV
     csv = df.to_csv(index=False).encode("utf-8")
