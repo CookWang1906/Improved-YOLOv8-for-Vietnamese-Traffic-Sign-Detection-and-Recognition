@@ -21,14 +21,15 @@ class ResultsTableTests(unittest.TestCase):
 
         with (
             patch("app.components.ui.st.subheader"),
-            patch("app.components.ui.st.dataframe") as dataframe,
+            patch("app.components.ui.st.html") as html,
             patch("app.components.ui.st.download_button") as download_button,
         ):
             render_results_table(rows, "Results", "Download", "test")
 
-        rendered_table = dataframe.call_args.args[0].to_html()
+        rendered_table = html.call_args.args[0]
         self.assertIn("text-align: center", rendered_table)
         self.assertIn("vertical-align: middle", rendered_table)
+        self.assertIn("<table", rendered_table)
         self.assertNotIn("Data type", rendered_table)
         self.assertNotIn("Loại dữ liệu", rendered_table)
         downloaded_csv = download_button.call_args.args[1]
