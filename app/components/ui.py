@@ -324,7 +324,7 @@ def render_mode_header(mode: str):
                 <path d="m16 10 5-3v10l-5-3z" fill="none"
                       stroke="currentColor" stroke-width="1.8"
                       stroke-linejoin="round"/>
-                <circle cx="7" cy="9.5" r="1" fill="currentColor"/>
+                <circle cx="7" cy="9.5" r="1.2" fill="#ef4444"/>
             </svg>
         """,
     }
