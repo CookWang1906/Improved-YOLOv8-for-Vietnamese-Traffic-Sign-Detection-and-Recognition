@@ -1,5 +1,11 @@
 # Local datasets and reference materials
-/data/
+/data/*
+!/data/raw-data/
+/data/raw-data/*
+!/data/raw-data/.gitkeep
+!/data/raw-data/classes.txt
+!/data/raw-data/classes_en.txt
+!/data/raw-data/classes_vie.txt
 /docs/references/
 
 # Ultralytics training and prediction outputs
