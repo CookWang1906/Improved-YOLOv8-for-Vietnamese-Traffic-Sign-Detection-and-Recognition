@@ -189,10 +189,15 @@ class ModelManagerTests(unittest.TestCase):
         checkpoint = b"uploaded custom checkpoint bytes" * 8
         self.manager._display_name = "YOLOv8n baseline (640)"
         self.manager._uploaded_filename = "best.pt"
+        self.manager._pending_upload_bytes = checkpoint
 
-        with patch("app.components.model_loader.YOLO"):
-            self.manager.load_model(checkpoint, "cpu")
+        with patch("app.components.model_loader.YOLO") as yolo:
+            self.manager.load_model(None, "cpu")
 
+        archived = self.checkpoint_dir / (
+            hashlib.sha256(checkpoint).hexdigest() + ".pt"
+        )
+        yolo.assert_called_once_with(str(archived))
         self.assertEqual(self.manager._display_name, "best.pt")
 
     def test_missing_default_and_release_raise_clear_error(self):
