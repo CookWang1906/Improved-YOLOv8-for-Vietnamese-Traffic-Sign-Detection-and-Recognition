@@ -7,6 +7,8 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
+from src.training.dataset_config import resolved_dataset_yaml
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = PROJECT_ROOT / "configs" / "dataset.yaml"
 DEFAULT_WEIGHTS = (
@@ -54,16 +56,17 @@ def main() -> None:
     print(f"Thiết bị: {'CUDA:0' if device == 0 else 'CPU'}")
 
     model = YOLO(str(weights_path))
-    metrics = model.val(
-        data=str(data_path),
-        split="test",
-        imgsz=args.imgsz,
-        batch=8,
-        device=device,
-        workers=workers,
-        project=str(PROJECT_ROOT / "runs" / "eval"),
-        name=f"{weights_path.parent.parent.name}_test",
-    )
+    with resolved_dataset_yaml(data_path) as resolved_data_path:
+        metrics = model.val(
+            data=str(resolved_data_path),
+            split="test",
+            imgsz=args.imgsz,
+            batch=8,
+            device=device,
+            workers=workers,
+            project=str(PROJECT_ROOT / "runs" / "eval"),
+            name=f"{weights_path.parent.parent.name}_test",
+        )
 
     print("\n=== KẾT QUẢ TEST ===")
     print(f"mAP@50: {metrics.box.map50:.4f}")
