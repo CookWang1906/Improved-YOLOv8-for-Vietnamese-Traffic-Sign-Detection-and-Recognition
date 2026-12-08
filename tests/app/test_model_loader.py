@@ -69,6 +69,7 @@ class ModelManagerTests(unittest.TestCase):
         self.assertIsNone(session_state["weights_bytes"])
         self.assertEqual(session_state["model_upload_version"], 5)
         self.assertFalse(self.manager.is_loaded)
+        self.assertTrue(self.manager.awaiting_upload)
 
     def test_local_default_checkpoint_is_used_without_network(self):
         checkpoint = b"default local checkpoint bytes"
@@ -184,6 +185,18 @@ class ModelManagerTests(unittest.TestCase):
             self.manager.load_model(checkpoint, "cpu")
 
         self.assertEqual(len(list(self.checkpoint_dir.glob("*.pt"))), 1)
+
+    def test_replacement_upload_does_not_fall_back_to_default_checkpoint(self):
+        self.manager._model = None
+        self.manager._display_name = None
+        self.manager.reset(await_upload=True)
+
+        with patch("app.components.model_loader.YOLO") as yolo:
+            with self.assertRaisesRegex(RuntimeError, "Upload a new"):
+                self.manager.load_model(None, "cpu")
+
+        yolo.assert_not_called()
+        self.assertTrue(self.manager.awaiting_upload)
 
     def test_uploaded_checkpoint_name_replaces_stale_baseline_label(self):
         checkpoint = b"uploaded custom checkpoint bytes" * 8
