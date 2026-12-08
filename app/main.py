@@ -3,7 +3,9 @@
 import sys
 import hashlib
 import io
+import tempfile
 import threading
+import uuid
 from pathlib import Path
 
 # Add project root to path for app imports
@@ -12,6 +14,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import av
 import cv2
+import numpy as np
 import streamlit as st
 from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 import torch
@@ -58,14 +61,42 @@ class TrafficSignVideoProcessor(VideoProcessorBase):
             annotated, _, _ = self.engine.process_video_frame(
                 cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
             )
-        return av.VideoFrame.from_ndarray(
-            __import__("numpy").asarray(annotated), format="rgb24"
-        )
+        return av.VideoFrame.from_ndarray(np.asarray(annotated), format="rgb24")
 
 
-@st.cache_resource
 def get_model_manager(default_weights: Path) -> ModelManager:
-    return ModelManager(default_weights)
+    """Return a model manager scoped to the current Streamlit user session.
+
+    st.cache_resource is process-wide by default; caching this mutable manager
+    there lets one user's model upload/reset affect other users.
+    """
+    manager_key = "_traffic_sign_model_manager"
+    manager = st.session_state.get(manager_key)
+    if manager is None or manager.default_weights_path != Path(default_weights):
+        manager = ModelManager(default_weights)
+        st.session_state[manager_key] = manager
+    return manager
+
+def get_session_video_path(suffix: str) -> Path:
+    """Return a per-session temporary video path to prevent cross-user collisions."""
+    session_id = st.session_state.setdefault("_video_temp_id", uuid.uuid4().hex)
+    temp_dir = Path(tempfile.gettempdir())
+    path = temp_dir / f"vn_traffic_video_{session_id}{suffix}"
+    for stale_path in temp_dir.glob(f"vn_traffic_video_{session_id}.*"):
+        if stale_path != path:
+            stale_path.unlink(missing_ok=True)
+    return path
+
+
+def clear_session_video_files(reset_id: bool = False) -> None:
+    """Remove this session's temporary video files."""
+    session_id = st.session_state.get("_video_temp_id")
+    if session_id:
+        temp_dir = Path(tempfile.gettempdir())
+        for video_path in temp_dir.glob(f"vn_traffic_video_{session_id}.*"):
+            video_path.unlink(missing_ok=True)
+    if reset_id:
+        st.session_state.pop("_video_temp_id", None)
 
 
 def main():
@@ -117,13 +148,15 @@ def main():
         # set_mode already handles reset and rerun
 
     mode = AppState.get_mode()
+    if mode != "Video file":
+        clear_session_video_files()
     render_mode_header(mode)
 
     # ────────── Sidebar: Reset Button (Full Reset - like F5) ──────────
     def do_full_reset():
         AppState.reset_all()
         model_manager.reset()
-        Path("temp_video.mp4").unlink(missing_ok=True)
+        clear_session_video_files(reset_id=True)
 
     render_reset_button(on_click=do_full_reset)
 
@@ -315,7 +348,7 @@ def main():
             )
             facing_mode = "user" if camera_facing == "Camera trước" else "environment"
             webrtc_streamer(
-                key="traffic-sign-realtime-" + facing_mode,
+                key=f"traffic-sign-realtime-{facing_mode}-{device}-{imgsz}-{conf:.2f}",
                 video_processor_factory=lambda: TrafficSignVideoProcessor(engine),
                 media_stream_constraints={
                     "video": {"facingMode": {"ideal": facing_mode}},
@@ -334,63 +367,97 @@ def main():
         video_file = render_video_uploader()
 
         if video_file:
-            video_path = Path("temp_video.mp4")
-            video_path.write_bytes(video_file.read())
+            video_suffix = Path(video_file.name).suffix.lower()
+            if video_suffix not in {".mp4", ".avi", ".mov", ".mkv"}:
+                video_suffix = ".mp4"
+            video_path = get_session_video_path(video_suffix)
+            video_path.write_bytes(video_file.getvalue())
 
             col1, col2 = st.columns([3, 1])
             with col1:
                 render_video_player(str(video_path))
             with col2:
-                render_info("Video đã được thêm vào thành công. Vui lòng nhắn nút phân tích để cho mô hình chạy nhận dạng theo từng khung hình.")
+                render_info(
+                    "Video đã được thêm vào thành công. "
+                    "Vui lòng chọn tần suất lấy khung hình rồi nhấn phân tích."
+                )
 
+            # Show the sampling control before the Analyze button so the user
+            # can actually configure it for this run.
+            sample_every = render_frame_sampler()
             run_video = render_run_button("▶️ Phân tích Video")
             clear_video = render_clear_button("🗑️ Loại bỏ Video")
 
             if clear_video:
-                AppState.shift_results()
+                AppState.clear_uploaded_video()
+                clear_session_video_files()
                 st.rerun()
 
             if run_video:
-                AppState.shift_results()
-
                 cap = cv2.VideoCapture(str(video_path))
-                total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                if not cap.isOpened():
+                    cap.release()
+                    video_path.unlink(missing_ok=True)
+                    render_error("Không thể mở video. Vui lòng thử một file video khác.")
+                else:
+                    AppState.shift_results()
+                    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                    frame_placeholder = render_frame_placeholder()
+                    progress_bar = render_progress_bar(0, "Đang phân tích video...")
+                    frame_idx = 0
+                    processed = 0
 
-                sample_every = render_frame_sampler()
-                frame_placeholder = render_frame_placeholder()
-                progress_bar = render_progress_bar(0, "Đang phân tích video...")
+                    try:
+                        while True:
+                            ret, frame = cap.read()
+                            if not ret:
+                                break
 
-                frame_idx = 0
-                processed = 0
-                while cap.isOpened():
-                    ret, frame = cap.read()
-                    if not ret:
-                        break
+                            if frame_idx % sample_every == 0:
+                                annotated_pil, result, elapsed = engine.process_video_frame(frame)
+                                frame_placeholder.image(
+                                    annotated_pil,
+                                    caption=f"Frame {frame_idx}",
+                                    width="stretch",
+                                )
 
-                    if frame_idx % sample_every == 0:
-                        annotated_pil, result, elapsed = engine.process_video_frame(frame)
+                                img_idx = processed + 1
+                                rows = engine.build_result_rows(
+                                    result,
+                                    img_idx,
+                                    f"frame_{frame_idx}",
+                                    elapsed * 1000,
+                                )
+                                current_rows = AppState.get_all_rows()
+                                current_rows.extend(rows)
+                                AppState.set_all_rows(current_rows)
+                                processed += 1
 
-                        frame_placeholder.image(
-                            annotated_pil,
-                            caption=f"Frame {frame_idx}",
-                            width="stretch",
+                            frame_idx += 1
+                            progress_value = (
+                                min(frame_idx / total_frames, 1.0)
+                                if total_frames > 0
+                                else 0.0
+                            )
+                            progress_bar.progress(
+                                progress_value,
+                                text=(
+                                    f"Frame {frame_idx}"
+                                    + (f"/{total_frames}" if total_frames > 0 else "")
+                                    + f" ({processed} processed)"
+                                ),
+                            )
+                    finally:
+                        cap.release()
+                        progress_bar.empty()
+                        video_path.unlink(missing_ok=True)
+
+                    if processed:
+                        render_success(
+                            f"Đã phân tích xong {processed} khung hình trong video."
                         )
-
-                        img_idx = processed + 1
-                        rows = engine.build_result_rows(result, img_idx, f"frame_{frame_idx}", elapsed * 1000)
-                        current_rows = AppState.get_all_rows()
-                        current_rows.extend(rows)
-                        AppState.set_all_rows(current_rows)
-                        processed += 1
-
-                    frame_idx += 1
-                    render_progress_bar(min(frame_idx / total_frames, 1.0), f"Frame {frame_idx}/{total_frames} ({processed} processed)")
-
-                cap.release()
-                progress_bar.empty()
-                render_success(f"Đã phân tích xong {processed} khung hình trong video.")
-                # Clean up temp video file
-                video_path.unlink(missing_ok=True)
+                    else:
+                        render_error("Không đọc được khung hình nào từ video đã chọn.")
 
     # ────────── RESULTS TABLES ──────────
     prev_rows = AppState.get_prev_rows()

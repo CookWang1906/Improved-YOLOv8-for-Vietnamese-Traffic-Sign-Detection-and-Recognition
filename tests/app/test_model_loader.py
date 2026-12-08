@@ -53,6 +53,23 @@ class ModelManagerTests(unittest.TestCase):
             ]
         }
 
+    def test_change_model_clears_previous_uploaded_checkpoint(self):
+        self.manager._model = object()
+        self.manager._display_name = "previous.pt"
+        session_state = {"model_upload_version": 4, "weights_bytes": b"old checkpoint"}
+
+        with (
+            patch("app.components.model_loader.st.session_state", session_state),
+            patch("app.components.model_loader.st.success"),
+            patch("app.components.model_loader.st.button", return_value=True),
+            patch("app.components.model_loader.st.rerun"),
+        ):
+            self.manager.render_uploader()
+
+        self.assertIsNone(session_state["weights_bytes"])
+        self.assertEqual(session_state["model_upload_version"], 5)
+        self.assertFalse(self.manager.is_loaded)
+
     def test_local_default_checkpoint_is_used_without_network(self):
         checkpoint = b"default local checkpoint bytes"
         self.default_weights.write_bytes(checkpoint)

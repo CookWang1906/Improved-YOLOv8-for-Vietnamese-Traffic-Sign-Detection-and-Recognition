@@ -21,14 +21,15 @@ class ResultsTableTests(unittest.TestCase):
 
         with (
             patch("app.components.ui.st.subheader"),
-            patch("app.components.ui.st.dataframe") as dataframe,
+            patch("app.components.ui.st.html") as html,
             patch("app.components.ui.st.download_button") as download_button,
         ):
             render_results_table(rows, "Results", "Download", "test")
 
-        rendered_table = dataframe.call_args.args[0].to_html()
+        rendered_table = html.call_args.args[0]
         self.assertIn("text-align: center", rendered_table)
         self.assertIn("vertical-align: middle", rendered_table)
+        self.assertIn("<table", rendered_table)
         self.assertNotIn("Data type", rendered_table)
         self.assertNotIn("Loại dữ liệu", rendered_table)
         downloaded_csv = download_button.call_args.args[1]
@@ -52,6 +53,32 @@ class ResultsTableTests(unittest.TestCase):
         self.assertEqual(radio.call_count, 1)
         selectbox.assert_not_called()
         self.assertTrue(radio.call_args.kwargs["horizontal"])
+
+    def test_invalid_saved_image_size_and_confidence_are_sanitized(self):
+        with (
+            patch("app.components.ui.st.sidebar.header"),
+            patch(
+                "app.components.ui.st.sidebar.radio",
+                return_value=640,
+            ) as radio,
+            patch("app.components.ui.render_device_selector", return_value="cpu"),
+            patch("app.components.ui.st.sidebar.slider", return_value=0.25) as slider,
+        ):
+            render_sidebar_settings(["cpu"], "cpu", 800, 1.5, False)
+
+        self.assertEqual(radio.call_args.kwargs["index"], 0)
+        self.assertEqual(slider.call_args.args[3], 1.0)
+
+    def test_non_finite_saved_confidence_uses_default(self):
+        with (
+            patch("app.components.ui.st.sidebar.header"),
+            patch("app.components.ui.st.sidebar.radio", return_value=640),
+            patch("app.components.ui.render_device_selector", return_value="cpu"),
+            patch("app.components.ui.st.sidebar.slider", return_value=0.25) as slider,
+        ):
+            render_sidebar_settings(["cpu"], "cpu", 640, float("nan"), False)
+
+        self.assertEqual(slider.call_args.args[3], 0.25)
 
     def test_cpu_button_switches_back_from_cuda(self):
         from app.components.ui import render_device_selector

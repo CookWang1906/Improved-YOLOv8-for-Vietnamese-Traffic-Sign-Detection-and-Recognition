@@ -152,7 +152,7 @@ class AppState:
         st.session_state["conf_select"] = cls.DEFAULTS[cls.KEY_CONF]
         st.session_state["mode_radio"] = "Hình ảnh"
 
-        for widget_key in ("video_sample", "camera_permission", "realtime_camera_permission", "camera_capture_again"):
+        for widget_key in ("video_sample", "camera_permission", "realtime_camera_permission", "realtime_camera_facing", "camera_capture_again"):
             st.session_state.pop(widget_key, None)
 
     @classmethod
@@ -160,6 +160,11 @@ class AppState:
         """Clear uploaded image selection and rendered image previews."""
         st.session_state[cls.KEY_IMAGE_UPLOAD_VERSION] += 1
         st.session_state[cls.KEY_PROCESSED_IMAGES] = []
+
+    @classmethod
+    def clear_uploaded_video(cls):
+        """Invalidate the video uploader so the selected file is removed."""
+        st.session_state[cls.KEY_VIDEO_UPLOAD_VERSION] += 1
 
     @classmethod
     def shift_results(cls):

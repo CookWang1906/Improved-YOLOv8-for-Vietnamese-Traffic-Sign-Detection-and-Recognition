@@ -284,7 +284,7 @@ class ModelManager:
             weights_path, digest = self._archive_checkpoint(source_path)
             self._display_name = "YOLOv8n baseline (640)"
 
-        weights_hash = digest[:16]
+        weights_hash = digest
         if (
             self._model is None
             or self._current_weights_hash != weights_hash
@@ -310,6 +310,9 @@ class ModelManager:
             st.success(f"✅ Model: {self._display_name}")
             if st.button("🔄 Thay đổi model", width="stretch"):
                 self.reset()
+                # Clear the prior upload from AppState as well as the model cache;
+                # otherwise the next rerun silently reloads the old checkpoint.
+                st.session_state["weights_bytes"] = None
                 st.session_state["model_upload_version"] = (
                     st.session_state.get("model_upload_version", 0) + 1
                 )

@@ -11,7 +11,7 @@ import numpy as np
 import yaml
 from PIL import Image, ImageFilter
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -292,6 +292,8 @@ class DataPreparationTests(unittest.TestCase):
         split_counts = assign_splits(decisions, near_duplicate_threshold=0)
         output_dir = self.root / "data" / "processed-data"
         dataset_yaml_path = self.root / "configs" / "dataset.yaml"
+        dataset_yaml_path.parent.mkdir(parents=True)
+        dataset_yaml_path.write_text("stale: true\\n", encoding="utf-8")
 
         summary = create_split_dataset(
             decisions,

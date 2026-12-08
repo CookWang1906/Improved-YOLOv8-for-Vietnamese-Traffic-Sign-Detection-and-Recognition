@@ -5,6 +5,14 @@ from app.components.state import AppState
 
 
 class AppStateTests(unittest.TestCase):
+    def test_clear_uploaded_video_invalidates_file_uploader(self):
+        session_state = {AppState.KEY_VIDEO_UPLOAD_VERSION: 7}
+
+        with patch("app.components.state.st.session_state", session_state):
+            AppState.clear_uploaded_video()
+
+        self.assertEqual(session_state[AppState.KEY_VIDEO_UPLOAD_VERSION], 8)
+
     def test_reset_all_restores_state_and_widget_defaults(self):
         session_state = {
             AppState.KEY_ALL_ROWS: [{"ID": 1}],
@@ -25,6 +33,7 @@ class AppStateTests(unittest.TestCase):
             "conf_select": 0.8,
             "mode_radio": "Video",
             "camera_permission": True,
+            "realtime_camera_facing": "Camera sau",
         }
 
         with patch("app.components.state.st.session_state", session_state):
@@ -46,6 +55,7 @@ class AppStateTests(unittest.TestCase):
         self.assertEqual(session_state[AppState.KEY_MODEL_UPLOAD_VERSION], 5)
         self.assertEqual(session_state[AppState.KEY_CAMERA_CAPTURE_VERSION], 6)
         self.assertNotIn("camera_permission", session_state)
+        self.assertNotIn("realtime_camera_facing", session_state)
 
 
 if __name__ == "__main__":
