@@ -284,7 +284,7 @@ class ModelManager:
             weights_path, digest = self._archive_checkpoint(source_path)
             self._display_name = "YOLOv8n baseline (640)"
 
-        weights_hash = digest[:16]
+        weights_hash = digest
         if (
             self._model is None
             or self._current_weights_hash != weights_hash
