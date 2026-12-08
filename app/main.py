@@ -58,10 +58,22 @@ class TrafficSignVideoProcessor(VideoProcessorBase):
     def recv(self, frame: av.VideoFrame) -> av.VideoFrame:
         image = frame.to_ndarray(format="rgb24")
         with self.lock:
-            annotated, _, _ = self.engine.process_video_frame(
+            annotated, result, _ = self.engine.process_video_frame(
                 cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
             )
-        return av.VideoFrame.from_ndarray(np.asarray(annotated), format="rgb24")
+        annotated_frame = np.asarray(annotated).copy()
+        if not self.engine.has_detection(result):
+            cv2.putText(
+                annotated_frame,
+                "WARNING: NO TRAFFIC SIGN IDENTIFIED (MIN CONFIDENCE 5%)",
+                (16, 32),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.55,
+                (255, 80, 40),
+                2,
+                cv2.LINE_AA,
+            )
+        return av.VideoFrame.from_ndarray(annotated_frame, format="rgb24")
 
 
 def get_model_manager(default_weights: Path) -> ModelManager:
@@ -185,7 +197,7 @@ def main():
         def clear_uploaded_images():
             AppState.clear_uploaded_images()
 
-        run_column, clear_column = st.columns(2)
+        run_column, clear_column = st.columns([7, 3])
         with run_column:
             run_clicked = render_run_button(
                 "🔍 Chạy phân tích trên tất cả ảnh",
@@ -222,6 +234,7 @@ def main():
                     "name": up.name,
                     "original": image,
                     "annotated": annotated,
+                    "unidentified": not engine.has_detection(result),
                 })
                 AppState.set_processed_images(processed)
                 progress.progress(
@@ -275,7 +288,7 @@ def main():
                     with preview_cols[idx % len(preview_cols)]:
                         st.image(item["bytes"], caption=item["name"], width="stretch")
 
-            run_col, delete_col = st.columns(2)
+            run_col, delete_col = st.columns([7, 3])
             with run_col:
                 run_camera = st.button(
                     "🔍 Chạy phân tích",
@@ -318,6 +331,7 @@ def main():
                         "name": item["name"],
                         "original": image,
                         "annotated": annotated,
+                        "unidentified": not engine.has_detection(result),
                     })
                     AppState.set_processed_images(processed)
                     progress.progress(idx / total, text="Đang phân tích ảnh " + str(idx) + "/" + str(total) + "...")
@@ -385,8 +399,11 @@ def main():
             # Show the sampling control before the Analyze button so the user
             # can actually configure it for this run.
             sample_every = render_frame_sampler()
-            run_video = render_run_button("▶️ Phân tích Video")
-            clear_video = render_clear_button("🗑️ Loại bỏ Video")
+            run_video_col, clear_video_col = st.columns([7, 3])
+            with run_video_col:
+                run_video = render_run_button("▶️ Phân tích Video")
+            with clear_video_col:
+                clear_video = render_clear_button("🗑️ Loại bỏ Video")
 
             if clear_video:
                 AppState.clear_uploaded_video()
@@ -406,6 +423,7 @@ def main():
                     progress_bar = render_progress_bar(0, "Đang phân tích video...")
                     frame_idx = 0
                     processed = 0
+                    unidentified_frames = []
 
                     try:
                         while True:
@@ -420,6 +438,8 @@ def main():
                                     caption=f"Frame {frame_idx}",
                                     width="stretch",
                                 )
+                                if not engine.has_detection(result):
+                                    unidentified_frames.append(frame_idx)
 
                                 img_idx = processed + 1
                                 rows = engine.build_result_rows(
@@ -458,6 +478,20 @@ def main():
                         )
                     else:
                         render_error("Không đọc được khung hình nào từ video đã chọn.")
+
+                    if unidentified_frames:
+                        shown_frames = ", ".join(
+                            str(index) for index in unidentified_frames[:10]
+                        )
+                        remaining = len(unidentified_frames) - 10
+                        if remaining > 0:
+                            shown_frames += f", ... (+{remaining} khung hình)"
+                        st.warning(
+                            "⚠️ Không nhận diện được biển báo giao thông ở "
+                            f"{len(unidentified_frames)} khung hình "
+                            f"(không có dự đoán đạt ngưỡng tin cậy tối thiểu 5%). "
+                            f"Khung hình: {shown_frames}."
+                        )
 
     # ────────── RESULTS TABLES ──────────
     prev_rows = AppState.get_prev_rows()
