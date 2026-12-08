@@ -68,6 +68,27 @@ class ResultsTableTests(unittest.TestCase):
         self.assertNotIn(b"Data type", downloaded_csv)
         self.assertNotIn("Loại dữ liệu".encode("utf-8"), downloaded_csv)
 
+    def test_undefined_confidence_and_inference_time_render_as_nan(self):
+        rows = [{
+            "ID": 1,
+            "Ảnh": "no_sign.jpg",
+            "Tên biển báo": "Undefined",
+            "Độ tin cậy (%)": float("nan"),
+            "Khung giới hạn": "Undefined",
+            "Thời gian suy luận (ms)": float("nan"),
+        }]
+
+        with (
+            patch("app.components.ui.st.subheader"),
+            patch("app.components.ui.st.html") as html,
+            patch("app.components.ui.st.download_button") as download_button,
+        ):
+            render_results_table(rows, "Results", "Download", "undefined")
+
+        self.assertIn("NaN", html.call_args.args[0])
+        csv = download_button.call_args.args[1]
+        self.assertIn(b"NaN", csv)
+
     def test_device_and_image_size_use_clickable_radio_options(self):
         with (
             patch("app.components.ui.st.sidebar.header"),
