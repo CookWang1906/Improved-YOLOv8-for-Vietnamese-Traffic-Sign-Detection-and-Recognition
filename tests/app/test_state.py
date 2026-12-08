@@ -5,6 +5,14 @@ from app.components.state import AppState
 
 
 class AppStateTests(unittest.TestCase):
+    def test_clear_uploaded_video_invalidates_file_uploader(self):
+        session_state = {AppState.KEY_VIDEO_UPLOAD_VERSION: 7}
+
+        with patch("app.components.state.st.session_state", session_state):
+            AppState.clear_uploaded_video()
+
+        self.assertEqual(session_state[AppState.KEY_VIDEO_UPLOAD_VERSION], 8)
+
     def test_reset_all_restores_state_and_widget_defaults(self):
         session_state = {
             AppState.KEY_ALL_ROWS: [{"ID": 1}],
