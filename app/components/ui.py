@@ -161,6 +161,12 @@ def render_image_grid(processed_images: list[dict]):
                         st.image(item["original"], caption="Ảnh gốc", width="stretch")
                     with c2:
                         st.image(item["annotated"], caption="Dự đoán", width="stretch")
+                        if item.get("unidentified", False):
+                            st.warning(
+                                "⚠️ Không nhận diện được biển báo giao thông trong ảnh. "
+                                "Không có dự đoán nào đạt ngưỡng tin cậy tối thiểu 5% "
+                                "(hoặc ngưỡng đang chọn cao hơn)."
+                            )
 
 def render_video_player(video_path: str):
     # Render video player.
