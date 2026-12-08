@@ -334,7 +334,7 @@ def main():
 
     # ────────── MODE: REALTIME CAMERA ──────────
     elif mode == "Camera Realtime":
-        st.info("Ứng dụng cần quyền truy cập camera. Vui lòng chọn cho phép khi trình duyệt hiển thị yêu cầu.")
+        st.info("Ứng dụng cần quyền truy cập camera để có thể phân tích theo thời gian thực.")
         allowed = st.checkbox(
             "Đồng ý cho phép ứng dụng truy cập camera",
             key="realtime_camera_permission",
