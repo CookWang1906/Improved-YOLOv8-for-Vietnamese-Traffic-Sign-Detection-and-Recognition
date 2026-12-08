@@ -139,8 +139,15 @@ class AppState:
                 cls.KEY_CAMERA_CAPTURE_VERSION,
             )
         }
+        # Preserve detection result tables; reset input/settings and transient previews.
+        preserved_results = {
+            cls.KEY_ALL_ROWS: cls.get_all_rows(),
+            cls.KEY_PREV_ROWS: cls.get_prev_rows(),
+        }
         for key, default in cls.DEFAULTS.items():
             st.session_state[key] = default.copy() if isinstance(default, list) else default
+        st.session_state[cls.KEY_ALL_ROWS] = preserved_results[cls.KEY_ALL_ROWS]
+        st.session_state[cls.KEY_PREV_ROWS] = preserved_results[cls.KEY_PREV_ROWS]
 
         for key, version in upload_versions.items():
             st.session_state[key] = version
