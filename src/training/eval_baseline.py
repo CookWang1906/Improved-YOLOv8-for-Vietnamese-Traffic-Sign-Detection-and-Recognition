@@ -2,14 +2,17 @@
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 import torch
 from ultralytics import YOLO
 
-from src.training.dataset_config import resolved_dataset_yaml
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.training.dataset_config import resolved_dataset_yaml
 DEFAULT_DATA = PROJECT_ROOT / "configs" / "dataset.yaml"
 DEFAULT_WEIGHTS = (
     PROJECT_ROOT
