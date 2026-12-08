@@ -11,7 +11,6 @@ from ultralytics import YOLO
 
 from app.components.class_names import get_class_code, get_class_name_vie
 
-
 class InferenceEngine:
     """Handles YOLOv8 inference on images, video frames, and camera input."""
 
@@ -20,16 +19,6 @@ class InferenceEngine:
         self.imgsz = imgsz
         self.conf = conf
         self.device = device
-
-    def update_params(self, imgsz: int | None = None, conf: float | None = None, device: str | None = None):
-        """Update inference parameters."""
-        if imgsz is not None:
-            self.imgsz = imgsz
-        if conf is not None:
-            self.conf = conf
-        if device is not None:
-            self.device = device
-            self.model.to(device)
 
     def run_inference(self, image: Image.Image) -> tuple[Any, float]:
         """Run inference on a single PIL image."""

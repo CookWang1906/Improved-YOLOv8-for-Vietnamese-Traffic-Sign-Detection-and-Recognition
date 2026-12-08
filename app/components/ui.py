@@ -4,8 +4,14 @@ import pandas as pd
 import streamlit as st
 
 
-def render_results_table(rows: list[dict], title: str, download_label: str, key_prefix: str):
-    """Render a results table with fixed columns and center alignment."""
+def render_results_table(
+    rows: list[dict],
+    title: str,
+    download_label: str,
+    key_prefix: str
+):
+    """Render results table with centered cell content."""
+
     if not rows:
         return
 
@@ -13,44 +19,86 @@ def render_results_table(rows: list[dict], title: str, download_label: str, key_
 
     df = pd.DataFrame(rows)
 
-    # Column order
+    # Define column order
     display_cols = [
-        "ID", "Ảnh", "Tên biển báo", "Độ tin cậy (%)", "Khung giới hạn", "Thời gian suy luận (ms)"
+        "ID",
+        "Ảnh",
+        "Tên biển báo",
+        "Độ tin cậy (%)",
+        "Khung giới hạn",
+        "Thời gian suy luận (ms)"
     ]
+
     existing_cols = [c for c in display_cols if c in df.columns]
     df = df[existing_cols]
 
-    styled_df = df.style.set_properties(
-        **{"text-align": "center", "vertical-align": "middle"}
-    ).set_table_styles(
-        [
-            {
-                "selector": "th",
-                "props": [
-                    ("text-align", "center"),
-                    ("vertical-align", "middle"),
-                ],
-            }
-        ]
-    )
+    # Center-align ALL columns using Streamlit native API
+    column_config = {
+        col: st.column_config.Column(
+            label=col,
+            alignment="center",
+            width=None,
+        )
+        for col in existing_cols
+    }
+
+    # ID column
+    if "ID" in existing_cols:
+        column_config["ID"] = st.column_config.NumberColumn(
+            "ID",
+            width="small",
+            format="%d",
+            alignment="center",
+        )
+
+    # Column 3: "Tên biển báo" - align LEFT
+    if "Tên biển báo" in existing_cols:
+        column_config["Tên biển báo"] = st.column_config.Column(
+            "Tên biển báo",
+            alignment="left",
+            width=None,
+        )
+
+    # Confidence column
+    if "Độ tin cậy (%)" in existing_cols:
+        column_config["Độ tin cậy (%)"] = st.column_config.NumberColumn(
+            "Độ tin cậy (%)",
+            width="small",
+            format="%.1f",
+            alignment="center",
+        )
+
+    # Last column: "Thời gian suy luận (ms)" - align RIGHT
+    if "Thời gian suy luận (ms)" in existing_cols:
+        column_config["Thời gian suy luận (ms)"] = st.column_config.NumberColumn(
+            "Thời gian suy luận (ms)",
+            alignment="right",
+            format="%.1f",
+        )
+
+    # Render table
     st.dataframe(
-        styled_df,
-        use_container_width=True,
+        df,
+        column_config=column_config,
+        width="stretch",
         hide_index=True,
-        key=f"{key_prefix}_table",
+        height=min(400, 35 * (len(df) + 1)),
     )
 
-    # Download button
-    csv = df[existing_cols].to_csv(index=False).encode("utf-8")
+    # Download CSV
+    csv = df.to_csv(index=False).encode("utf-8")
+
     st.download_button(
         download_label,
         csv,
-        file_name=f"detections_{key_prefix}_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv",
+        file_name=(
+            f"detections_{key_prefix}_"
+            f"{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        ),
         mime="text/csv",
-        use_container_width=True,
+        width="stretch",
         key=f"{key_prefix}_download",
     )
-
 
 def render_image_grid(processed_images: list[dict]):
     """Render original vs annotated images in a 2-column grid."""
@@ -68,65 +116,106 @@ def render_image_grid(processed_images: list[dict]):
                     st.markdown(f"**#{item['idx']} — {item['name']}**")
                     c1, c2 = st.columns(2)
                     with c1:
-                        st.image(item["original"], caption="Ảnh gốc", use_container_width=True)
+                        st.image(item["original"], caption="Ảnh gốc", width="stretch")
                     with c2:
-                        st.image(item["annotated"], caption="Dự đoán", use_container_width=True)
-
+                        st.image(item["annotated"], caption="Dự đoán", width="stretch")
 
 def render_video_player(video_path: str):
     """Render video player."""
     st.video(video_path)
 
+def render_device_selector(current_device: str, cuda_available: bool) -> str:
+    """Render device selector with CPU and CUDA/GPU options using buttons."""
+    st.sidebar.markdown("**Cấu hình**")
 
-def render_camera_input() -> bytes | None:
-    """Render camera input widget."""
-    return st.camera_input("Webcam", key="webcam")
+    col1, col2 = st.sidebar.columns(2)
 
+    def select_cpu():
+        st.session_state["device"] = "cpu"
 
-def render_sidebar_settings(device_options: list[str], current_device: str, current_imgsz: int, current_conf: float) -> tuple[str, int, float]:
-    """Render sidebar settings, return updated values."""
-    st.sidebar.header("⚙️ Inference settings")
+    def select_cuda():
+        st.session_state["device"] = "cuda:0"
 
-    device = st.sidebar.radio(
-        "Device",
-        options=device_options,
-        index=device_options.index(current_device) if current_device in device_options else 0,
-        key="device_select",
-        horizontal=True,
+    # CPU button (always available)
+    cpu_label = "✅ cpu" if current_device == "cpu" else "💻 cpu"
+    col1.button(
+        cpu_label,
+        width="stretch",
+        key="device_cpu",
+        on_click=select_cpu,
     )
 
+    # CUDA/GPU button
+    gpu_label = "✅ gpu" if current_device.startswith("cuda") else "🚀 gpu"
+    gpu_disabled = not cuda_available or current_device.startswith("cuda")
+    col2.button(
+        gpu_label,
+        width="stretch",
+        key="device_gpu",
+        disabled=gpu_disabled,
+        on_click=select_cuda,
+    )
+
+    # Show lock icon and tooltip if CUDA not available
+    if not cuda_available:
+        st.sidebar.caption("🔒 CUDA/GPU is not available!")
+
+    return st.session_state.get("device", current_device)
+
+def render_sidebar_settings(
+    device_options: str | list[str],
+    current_device: str | int,
+    current_imgsz: int | float,
+    current_conf: float | bool,
+    cuda_available: bool | None = None,
+) -> tuple[str, int, float]:
+    """Render sidebar settings, with backward-compatible argument support."""
+    if isinstance(device_options, list):
+        options = device_options
+        resolved_device = str(current_device)
+        resolved_imgsz = int(current_imgsz)
+        resolved_conf = float(current_conf)
+        resolved_cuda = "cuda:0" in options if cuda_available is None else bool(cuda_available)
+    else:
+        resolved_device = str(device_options)
+        resolved_imgsz = int(current_device)
+        resolved_conf = float(current_imgsz)
+        resolved_cuda = bool(current_conf)
+
+    st.sidebar.header("⚙️ Inference Settings")
+
+    device = render_device_selector(resolved_device, resolved_cuda)
+
     imgsz = st.sidebar.radio(
-        "Inference size (imgsz)",
+        "Kích thước ảnh đầu vào",
         [640, 1024],
-        index=[640, 1024].index(current_imgsz),
+        index=[640, 1024].index(resolved_imgsz),
         key="imgsz_select",
         horizontal=True,
     )
 
     conf = st.sidebar.slider(
-        "Confidence threshold",
-        0.0, 1.0, current_conf, 0.05,
+        "Ngưỡng độ tin cậy",
+        0.0, 1.0, resolved_conf, 0.05,
         key="conf_select",
     )
 
     return device, imgsz, conf
 
-
 def render_mode_selector(modes: list[str], current_mode: str) -> str:
     """Render mode selector in sidebar."""
     st.sidebar.divider()
-    st.sidebar.header("📥 Input type")
+    st.sidebar.header("📥 Input Type")
 
     mode_labels = {
         "Images (batch)": "Hình ảnh",
         "Video file": "Video",
-        "Camera (live)": "Camera",
     }
     display_modes = [mode_labels.get(m, m) for m in modes]
     current_display = mode_labels.get(current_mode, current_mode)
 
     new_display = st.sidebar.radio(
-        "Input type",
+        "Input Type",
         display_modes,
         index=display_modes.index(current_display) if current_display in display_modes else 0,
         key="mode_radio",
@@ -137,78 +226,84 @@ def render_mode_selector(modes: list[str], current_mode: str) -> str:
     reverse_map = {v: k for k, v in mode_labels.items()}
     return reverse_map.get(new_display, modes[0])
 
-
 def render_reset_button(on_click=None):
     """Render global reset button."""
     st.sidebar.divider()
-    if st.sidebar.button("🔄 Manufacture Reset", type="secondary", use_container_width=True, on_click=on_click):
-        st.rerun()
-
+    st.sidebar.button(
+        "🔄 Manufacture Reset",
+        type="secondary",
+        width="stretch",
+        on_click=on_click,
+        key="manufacture_reset",
+    )
 
 def render_mode_header(mode: str):
     """Render mode-specific header."""
     headers = {
-        "Images (batch)": "🖼️ Chế độ: Hình ảnh",
-        "Video file": "🎥 Chế độ: Video",
-        "Camera (live)": "📷 Chế độ: Camera",
+        "Images (batch)": "🖼️ Input type: Hình ảnh",
+        "Video file": "🎥 Input type: Video",
     }
     st.markdown(f"### {headers.get(mode, mode)}")
 
-
 def render_image_uploader() -> list:
     """Render multi-image uploader."""
+    upload_version = st.session_state.get("image_upload_version", 0)
     return st.file_uploader(
         "Upload images",
         type=["jpg", "jpeg", "png", "bmp", "webp"],
         accept_multiple_files=True,
-        key="image_uploader",
+        key=f"image_uploader_{upload_version}",
     )
-
 
 def render_video_uploader() -> bytes | None:
     """Render video uploader."""
-    return st.file_uploader("Upload video", type=["mp4", "avi", "mov", "mkv"], key="video_uploader")
-
+    upload_version = st.session_state.get("video_upload_version", 0)
+    return st.file_uploader(
+        "Upload video",
+        type=["mp4", "avi", "mov", "mkv"],
+        key=f"video_uploader_{upload_version}",
+    )
 
 def render_run_button(label: str, disabled: bool = False) -> bool:
     """Render primary run button."""
-    return st.button(label, type="primary", use_container_width=True, disabled=disabled)
+    return st.button(label, type="primary", width="stretch", disabled=disabled)
 
-
-def render_clear_button(label: str) -> bool:
+def render_clear_button(
+    label: str,
+    on_click=None,
+    disabled: bool = False,
+) -> bool:
     """Render clear button."""
-    return st.button(label, use_container_width=True)
-
+    return st.button(
+        label,
+        width="stretch",
+        on_click=on_click,
+        disabled=disabled,
+    )
 
 def render_frame_sampler() -> int:
     """Render frame sampling slider for video."""
     return st.slider("Process every N frames", 1, 30, 5, key="video_sample")
 
-
 def render_progress_bar(progress: float, text: str):
     """Render progress bar."""
     return st.progress(progress, text=text)
-
 
 def render_success(message: str):
     """Render success message."""
     st.success(message)
 
-
 def render_error(message: str):
     """Render error message."""
     st.error(message)
-
 
 def render_info(message: str):
     """Render info message."""
     st.info(message)
 
-
 def render_frame_placeholder():
     """Create empty placeholder for frame updates."""
     return st.empty()
-
 
 def render_spinner(text: str):
     """Context manager for spinner."""

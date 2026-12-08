@@ -25,6 +25,7 @@ class ModelManager:
         self._model = None
         self._current_weights_hash = None
         self._current_device = None
+        self._display_name = None
 
     @staticmethod
     def _file_sha256(path: Path) -> str:
@@ -38,10 +39,6 @@ class ModelManager:
     def is_loaded(self) -> bool:
         return self._model is not None
 
-    @property
-    def weights_hash(self) -> str | None:
-        return self._current_weights_hash
-
     def validate_pt_file(self, file_bytes: bytes) -> tuple[bool, str]:
         """Validate uploaded .pt file - check magic bytes and load test."""
         if len(file_bytes) < 100:
@@ -52,14 +49,17 @@ class ModelManager:
             return False, "Không phải file PyTorch/.pt hợp lệ (sai magic bytes)"
 
         # Try loading with ultralytics to verify it's a valid YOLO model
+        tmp_path: Path | None = None
         try:
             with tempfile.NamedTemporaryFile(suffix='.pt', delete=False) as tmp:
                 tmp.write(file_bytes)
-                tmp_path = tmp.name
-            YOLO(tmp_path)
-            Path(tmp_path).unlink(missing_ok=True)
+                tmp_path = Path(tmp.name)
+            YOLO(str(tmp_path))
         except Exception as e:
             return False, f"Không thể tải model: {e}"
+        finally:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
 
         return True, "OK"
 
@@ -107,6 +107,7 @@ class ModelManager:
                     f"Baseline model not found: {self.default_weights_path}"
                 )
             weights_path, digest = self._archive_checkpoint(self.default_weights_path)
+            # Don't set _display_name for baseline - only show when explicitly used
 
         weights_hash = digest[:16]
 
@@ -127,14 +128,18 @@ class ModelManager:
         self._model = None
         self._current_weights_hash = None
         self._current_device = None
+        self._display_name = None
 
-    def render_uploader(self, default_name: str = "baseline_yolov8n") -> bytes | None:
+    def render_uploader(self) -> bytes | None:
         """Render model uploader in sidebar, return bytes if uploaded."""
         # If model is loaded, show info and change button - don't show uploader
-        if self.is_loaded and self._current_weights_hash:
-            st.success(f"✅ Model: {self._current_weights_hash}")
-            if st.button("🔄 Thay đổi model", use_container_width=True):
+        if self.is_loaded and getattr(self, "_display_name", None):
+            st.success(f"✅ Model: {self._display_name}")
+            if st.button("🔄 Thay đổi model", width="stretch"):
                 self.reset()
+                st.session_state["model_upload_version"] = (
+                    st.session_state.get("model_upload_version", 0) + 1
+                )
                 st.rerun()
             return None
 
@@ -143,7 +148,7 @@ class ModelManager:
             "Model checkpoint (.pt)",
             type=["pt"],
             help="Upload a trained YOLOv8 .pt file. Leave empty to use baseline.",
-            key="model_uploader",
+            key=self._upload_version_key(),
         )
         if weights_file:
             file_bytes = weights_file.read()
@@ -152,6 +157,12 @@ class ModelManager:
                 st.error(f"❌ {msg}")
                 return None
             else:
+                self._display_name = weights_file.name
                 st.success(f"✅ Model loaded: {weights_file.name}")
                 return file_bytes
         return None
+
+    @staticmethod
+    def _upload_version_key() -> str:
+        version = st.session_state.get("model_upload_version", 0)
+        return f"model_uploader_{version}"

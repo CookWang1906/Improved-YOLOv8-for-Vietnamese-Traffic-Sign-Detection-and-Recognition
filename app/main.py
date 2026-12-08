@@ -7,19 +7,15 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-import hashlib
-
 import cv2
 import streamlit as st
 import torch
-import yaml
 from PIL import Image
 
 from app.components.inference import InferenceEngine
 from app.components.model_loader import ModelManager
 from app.components.state import AppState
 from app.components.ui import (
-    render_camera_input,
     render_clear_button,
     render_error,
     render_frame_placeholder,
@@ -39,17 +35,14 @@ from app.components.ui import (
     render_video_uploader,
 )
 
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "dataset.yaml"
 DEFAULT_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "baseline_yolov8n" / "weights" / "best.pt"
 
-MODES = ["Images (batch)", "Video file", "Camera (live)"]
+MODES = ["Images (batch)", "Video file"]
 
 
 @st.cache_resource
-def load_class_names(config_path: Path) -> dict[int, str]:
-    with open(config_path, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    return data.get("names", {})
+def get_model_manager(default_weights: Path) -> ModelManager:
+    return ModelManager(default_weights)
 
 
 def main():
@@ -68,13 +61,12 @@ def main():
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>YOLOv8 inference — Image batch • Video • Camera</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>YOLOv8 inference — Image batch • Video</p></div>', unsafe_allow_html=True)
 
     # Initialize state
     AppState.init()
 
-    # Model manager
-    model_manager = ModelManager(DEFAULT_WEIGHTS)
+    model_manager = get_model_manager(DEFAULT_WEIGHTS)
 
     # ────────── Sidebar: Model Upload ──────────
     with st.sidebar:
@@ -82,17 +74,14 @@ def main():
 
         if uploaded_weights:
             AppState.set_weights_bytes(uploaded_weights)
-            AppState.set_weights_hash(hashlib.sha256(uploaded_weights).hexdigest()[:16])
-            AppState.set_model_loaded(True)
-            st.rerun()
 
     # ────────── Sidebar: Persistent Settings ──────────
-    device_options = ["cpu", "cuda:0"] if torch.cuda.is_available() else ["cpu"]
+    cuda_available = torch.cuda.is_available()
     device, imgsz, conf = render_sidebar_settings(
-        device_options,
         AppState.get_device(),
         AppState.get_imgsz(),
         AppState.get_conf(),
+        cuda_available,
     )
     AppState.set_device(device)
     AppState.set_imgsz(imgsz)
@@ -109,16 +98,26 @@ def main():
 
     # ────────── Sidebar: Reset Button (Full Reset - like F5) ──────────
     def do_full_reset():
-        # Clear everything including model
-        for key in list(st.session_state.keys()):
-            del st.session_state[key]
+        AppState.reset_all()
         model_manager.reset()
+        Path("temp_video.mp4").unlink(missing_ok=True)
 
     render_reset_button(on_click=do_full_reset)
 
     # ────────── Load Model ──────────
     weights_bytes = AppState.get_weights_bytes()
-    model = model_manager.load_model(weights_bytes, device)
+    try:
+        model = model_manager.load_model(weights_bytes, device)
+    except (FileNotFoundError, RuntimeError, OSError) as exc:
+        render_error(str(exc))
+        if model_manager.default_weights_path.is_file():
+            st.info("Upload a valid `.pt` checkpoint in the sidebar to continue.")
+        else:
+            st.info(
+                "No baseline checkpoint was found. Add `runs/detect/baseline_yolov8n/weights/best.pt` "
+                "or upload a `.pt` checkpoint."
+            )
+        st.stop()
 
     # Inference engine
     engine = InferenceEngine(model, imgsz, conf, device)
@@ -127,7 +126,21 @@ def main():
     if mode == "Images (batch)":
         uploaded_files = render_image_uploader()
 
-        run_clicked = render_run_button("🔍 Run Detection on All", disabled=not uploaded_files)
+        def clear_uploaded_images():
+            AppState.clear_uploaded_images()
+
+        run_column, clear_column = st.columns(2)
+        with run_column:
+            run_clicked = render_run_button(
+                "🔍 Run Detection on All",
+                disabled=not uploaded_files,
+            )
+        with clear_column:
+            render_clear_button(
+                "🗑️ Clear Images",
+                on_click=clear_uploaded_images,
+                disabled=not uploaded_files,
+            )
 
         if run_clicked and uploaded_files:
             # Clear current results, shift to previous
@@ -201,7 +214,11 @@ def main():
                     if frame_idx % sample_every == 0:
                         annotated_pil, result, elapsed = engine.process_video_frame(frame)
 
-                        frame_placeholder.image(annotated_pil, caption=f"Frame {frame_idx}", use_container_width=True)
+                        frame_placeholder.image(
+                            annotated_pil,
+                            caption=f"Frame {frame_idx}",
+                            width="stretch",
+                        )
 
                         img_idx = processed + 1
                         rows = engine.build_result_rows(result, img_idx, f"frame_{frame_idx}", elapsed * 1000)
@@ -216,30 +233,8 @@ def main():
                 cap.release()
                 progress_bar.empty()
                 render_success(f"Processed {processed} frames from video.")
-
-    # ────────── MODE: CAMERA ──────────
-    elif mode == "Camera (live)":
-        render_info("Camera mode uses your browser's webcam. Take a snapshot to run detection.")
-
-        cam_image = render_camera_input()
-
-        if cam_image:
-            # Shift previous results before new detection
-            AppState.shift_results()
-
-            image = Image.open(cam_image).convert("RGB")
-            result, elapsed = engine.run_inference(image)
-            annotated = engine.draw_boxes(image, result)
-
-            c1, c2 = st.columns(2)
-            with c1:
-                st.image(image, caption="Khung hình", use_container_width=True)
-            with c2:
-                st.image(annotated, caption="Dự đoán", use_container_width=True)
-
-            img_idx = 1
-            rows = engine.build_result_rows(result, img_idx, "camera_snapshot", elapsed * 1000)
-            AppState.set_all_rows(rows)
+                # Clean up temp video file
+                video_path.unlink(missing_ok=True)
 
     # ────────── RESULTS TABLES ──────────
     prev_rows = AppState.get_prev_rows()

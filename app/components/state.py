@@ -11,24 +11,26 @@ class AppState:
     KEY_PREV_ROWS = "prev_rows"
     KEY_PROCESSED_IMAGES = "processed_images"
     KEY_WEIGHTS_BYTES = "weights_bytes"
-    KEY_WEIGHTS_HASH = "weights_hash"
     KEY_DEVICE = "device"
     KEY_IMGSZ = "imgsz"
     KEY_CONF = "conf"
     KEY_MODE = "mode"
-    KEY_MODEL_LOADED = "model_loaded"
+    KEY_IMAGE_UPLOAD_VERSION = "image_upload_version"
+    KEY_VIDEO_UPLOAD_VERSION = "video_upload_version"
+    KEY_MODEL_UPLOAD_VERSION = "model_upload_version"
 
     DEFAULTS = {
         KEY_ALL_ROWS: [],
         KEY_PREV_ROWS: [],
         KEY_PROCESSED_IMAGES: [],
         KEY_WEIGHTS_BYTES: None,
-        KEY_WEIGHTS_HASH: None,
         KEY_DEVICE: "cpu",
         KEY_IMGSZ: 640,
         KEY_CONF: 0.25,
         KEY_MODE: "Images (batch)",
-        KEY_MODEL_LOADED: False,
+        KEY_IMAGE_UPLOAD_VERSION: 0,
+        KEY_VIDEO_UPLOAD_VERSION: 0,
+        KEY_MODEL_UPLOAD_VERSION: 0,
     }
 
     @classmethod
@@ -36,16 +38,6 @@ class AppState:
         """Initialize all session state keys with defaults."""
         for key, default in cls.DEFAULTS.items():
             st.session_state.setdefault(key, default)
-
-    @classmethod
-    def get(cls, key: str):
-        """Get a session state value."""
-        return st.session_state.get(key, cls.DEFAULTS.get(key))
-
-    @classmethod
-    def set(cls, key: str, value):
-        """Set a session state value."""
-        st.session_state[key] = value
 
     @classmethod
     def get_all_rows(cls) -> list:
@@ -78,14 +70,6 @@ class AppState:
     @classmethod
     def set_weights_bytes(cls, data: bytes | None):
         st.session_state[cls.KEY_WEIGHTS_BYTES] = data
-
-    @classmethod
-    def get_weights_hash(cls) -> str | None:
-        return st.session_state.get(cls.KEY_WEIGHTS_HASH)
-
-    @classmethod
-    def set_weights_hash(cls, hash_str: str | None):
-        st.session_state[cls.KEY_WEIGHTS_HASH] = hash_str
 
     @classmethod
     def get_device(cls) -> str:
@@ -123,14 +107,6 @@ class AppState:
             st.rerun()
 
     @classmethod
-    def is_model_loaded(cls) -> bool:
-        return st.session_state.get(cls.KEY_MODEL_LOADED, False)
-
-    @classmethod
-    def set_model_loaded(cls, loaded: bool):
-        st.session_state[cls.KEY_MODEL_LOADED] = loaded
-
-    @classmethod
     def reset_results(cls, keep_model: bool = True):
         """Reset result-related state, optionally keeping model settings."""
         keys_to_clear = [
@@ -141,12 +117,38 @@ class AppState:
         if not keep_model:
             keys_to_clear.extend([
                 cls.KEY_WEIGHTS_BYTES,
-                cls.KEY_WEIGHTS_HASH,
-                cls.KEY_MODEL_LOADED,
             ])
 
         for key in keys_to_clear:
-            st.session_state[key] = cls.DEFAULTS[key]
+            default = cls.DEFAULTS[key]
+            st.session_state[key] = default.copy() if isinstance(default, list) else default
+
+    @classmethod
+    def reset_all(cls):
+        """Restore application defaults and invalidate uploaded-file widgets."""
+        upload_versions = {
+            key: st.session_state.get(key, 0) + 1
+            for key in (
+                cls.KEY_IMAGE_UPLOAD_VERSION,
+                cls.KEY_VIDEO_UPLOAD_VERSION,
+                cls.KEY_MODEL_UPLOAD_VERSION,
+            )
+        }
+        for key, default in cls.DEFAULTS.items():
+            st.session_state[key] = default.copy() if isinstance(default, list) else default
+
+        for key, version in upload_versions.items():
+            st.session_state[key] = version
+
+        # Delete widget keys so they re-render with new defaults from DEFAULTS
+        for widget_key in ("imgsz_select", "conf_select", "mode_radio", "video_sample"):
+            st.session_state.pop(widget_key, None)
+
+    @classmethod
+    def clear_uploaded_images(cls):
+        """Clear uploaded image selection and rendered image previews."""
+        st.session_state[cls.KEY_IMAGE_UPLOAD_VERSION] += 1
+        st.session_state[cls.KEY_PROCESSED_IMAGES] = []
 
     @classmethod
     def shift_results(cls):
