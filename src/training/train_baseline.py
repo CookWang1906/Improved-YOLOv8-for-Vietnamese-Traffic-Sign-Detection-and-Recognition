@@ -7,6 +7,8 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
+from src.training.dataset_config import resolved_dataset_yaml
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = PROJECT_ROOT / "configs" / "dataset.yaml"
 RUNS_DIR = PROJECT_ROOT / "runs" / "detect"
@@ -35,20 +37,21 @@ def main() -> None:
     print(f"Thiết bị: {'CUDA:0 (batch tự động)' if device == 0 else 'CPU (batch=8)'}")
 
     model = YOLO(model_source)
-    model.train(
-        data=str(data_path),
-        epochs=50,
-        imgsz=640,
-        batch=batch_size,
-        device=device,
-        workers=workers,
-        optimizer="AdamW",
-        lr0=0.01,
-        project=str(RUNS_DIR),
-        name="baseline_yolov8n",
-        save=True,
-        verbose=True,
-    )
+    with resolved_dataset_yaml(data_path) as resolved_data_path:
+        model.train(
+            data=str(resolved_data_path),
+            epochs=50,
+            imgsz=640,
+            batch=batch_size,
+            device=device,
+            workers=workers,
+            optimizer="AdamW",
+            lr0=0.01,
+            project=str(RUNS_DIR),
+            name="baseline_yolov8n",
+            save=True,
+            verbose=True,
+        )
 
     run_dir = Path(model.trainer.save_dir).resolve()
     best_weights = run_dir / "weights" / "best.pt"
