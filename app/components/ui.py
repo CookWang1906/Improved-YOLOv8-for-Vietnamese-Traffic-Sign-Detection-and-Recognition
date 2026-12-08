@@ -228,7 +228,7 @@ def render_sidebar_settings(
 
     imgsz = st.sidebar.radio(
         "Kích thước ảnh đầu vào",
-        [640px, 1024px],
+        [640, 1024],
         index=[640, 1024].index(resolved_imgsz),
         key="imgsz_select",
         horizontal=True,
