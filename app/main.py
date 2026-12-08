@@ -63,9 +63,18 @@ class TrafficSignVideoProcessor(VideoProcessorBase):
         )
 
 
-@st.cache_resource
 def get_model_manager(default_weights: Path) -> ModelManager:
-    return ModelManager(default_weights)
+    """Return a model manager scoped to the current Streamlit user session.
+
+    st.cache_resource is process-wide by default; caching this mutable manager
+    there lets one user's model upload/reset affect other users.
+    """
+    manager_key = "_traffic_sign_model_manager"
+    manager = st.session_state.get(manager_key)
+    if manager is None or manager.default_weights_path != Path(default_weights):
+        manager = ModelManager(default_weights)
+        st.session_state[manager_key] = manager
+    return manager
 
 
 def main():
@@ -335,62 +344,93 @@ def main():
 
         if video_file:
             video_path = Path("temp_video.mp4")
-            video_path.write_bytes(video_file.read())
+            video_path.write_bytes(video_file.getvalue())
 
             col1, col2 = st.columns([3, 1])
             with col1:
                 render_video_player(str(video_path))
             with col2:
-                render_info("Video đã được thêm vào thành công. Vui lòng nhắn nút phân tích để cho mô hình chạy nhận dạng theo từng khung hình.")
+                render_info(
+                    "Video đã được thêm vào thành công. "
+                    "Vui lòng chọn tần suất lấy khung hình rồi nhấn phân tích."
+                )
 
+            # Show the sampling control before the Analyze button so the user
+            # can actually configure it for this run.
+            sample_every = render_frame_sampler()
             run_video = render_run_button("▶️ Phân tích Video")
             clear_video = render_clear_button("🗑️ Loại bỏ Video")
 
             if clear_video:
-                AppState.shift_results()
+                AppState.clear_uploaded_video()
+                video_path.unlink(missing_ok=True)
                 st.rerun()
 
             if run_video:
-                AppState.shift_results()
-
                 cap = cv2.VideoCapture(str(video_path))
-                total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                if not cap.isOpened():
+                    cap.release()
+                    video_path.unlink(missing_ok=True)
+                    render_error("Không thể mở video. Vui lòng thử một file video khác.")
+                else:
+                    AppState.shift_results()
+                    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                    frame_placeholder = render_frame_placeholder()
+                    progress_bar = render_progress_bar(0, "Đang phân tích video...")
+                    frame_idx = 0
+                    processed = 0
 
-                sample_every = render_frame_sampler()
-                frame_placeholder = render_frame_placeholder()
-                progress_bar = render_progress_bar(0, "Đang phân tích video...")
+                    try:
+                        while True:
+                            ret, frame = cap.read()
+                            if not ret:
+                                break
 
-                frame_idx = 0
-                processed = 0
-                while cap.isOpened():
-                    ret, frame = cap.read()
-                    if not ret:
-                        break
+                            if frame_idx % sample_every == 0:
+                                annotated_pil, result, elapsed = engine.process_video_frame(frame)
+                                frame_placeholder.image(
+                                    annotated_pil,
+                                    caption=f"Frame {frame_idx}",
+                                    width="stretch",
+                                )
 
-                    if frame_idx % sample_every == 0:
-                        annotated_pil, result, elapsed = engine.process_video_frame(frame)
+                                img_idx = processed + 1
+                                rows = engine.build_result_rows(
+                                    result,
+                                    img_idx,
+                                    f"frame_{frame_idx}",
+                                    elapsed * 1000,
+                                )
+                                current_rows = AppState.get_all_rows()
+                                current_rows.extend(rows)
+                                AppState.set_all_rows(current_rows)
+                                processed += 1
 
-                        frame_placeholder.image(
-                            annotated_pil,
-                            caption=f"Frame {frame_idx}",
-                            width="stretch",
+                            frame_idx += 1
+                            progress_value = (
+                                min(frame_idx / total_frames, 1.0)
+                                if total_frames > 0
+                                else 0.0
+                            )
+                            progress_bar.progress(
+                                progress_value,
+                                text=(
+                                    f"Frame {frame_idx}"
+                                    + (f"/{total_frames}" if total_frames > 0 else "")
+                                    + f" ({processed} processed)"
+                                ),
+                            )
+                    finally:
+                        cap.release()
+                        progress_bar.empty()
+                        video_path.unlink(missing_ok=True)
+
+                    if processed:
+                        render_success(
+                            f"Đã phân tích xong {processed} khung hình trong video."
                         )
-
-                        img_idx = processed + 1
-                        rows = engine.build_result_rows(result, img_idx, f"frame_{frame_idx}", elapsed * 1000)
-                        current_rows = AppState.get_all_rows()
-                        current_rows.extend(rows)
-                        AppState.set_all_rows(current_rows)
-                        processed += 1
-
-                    frame_idx += 1
-                    render_progress_bar(min(frame_idx / total_frames, 1.0), f"Frame {frame_idx}/{total_frames} ({processed} processed)")
-
-                cap.release()
-                progress_bar.empty()
-                render_success(f"Đã phân tích xong {processed} khung hình trong video.")
-                # Clean up temp video file
-                video_path.unlink(missing_ok=True)
+                    else:
+                        render_error("Không đọc được khung hình nào từ video đã chọn.")
 
     # ────────── RESULTS TABLES ──────────
     prev_rows = AppState.get_prev_rows()
