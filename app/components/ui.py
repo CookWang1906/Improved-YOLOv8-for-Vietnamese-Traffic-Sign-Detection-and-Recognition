@@ -257,9 +257,6 @@ def render_mode_selector(modes: list[str], current_mode: str) -> str:
         "Take picture": "Chụp ảnh",
         "Camera Realtime": "Camera Realtime",
     }
-    display_modes = [mode_labels.get(m, m) for m in modes]
-    current_display = mode_labels.get(current_mode, current_mode)
-
     # Keep the widget value equal to the internal mode key. format_func
     # changes only the displayed label, so reset state can use KEY_MODE directly.
     return st.sidebar.radio(
@@ -338,7 +335,7 @@ def render_mode_header(mode: str):
         f"""
         <div style="display:flex;align-items:center;gap:0.65rem;
                     margin:0.25rem 0 1rem 0;color:var(--text-color);">
-            <span style="display:inline-flex;width:1.7rem;height:1.7rem;
+            <span class="mode-heading-icon" style="display:inline-flex;width:1.7rem;height:1.7rem;
                          flex:0 0 1.7rem;align-items:center;justify-content:center;">
                 {icon}
             </span>
@@ -347,7 +344,7 @@ def render_mode_header(mode: str):
             </h3>
         </div>
         <style>
-            svg { width:100%; height:100%; }
+            .mode-heading-icon svg { width:100%; height:100%; }
         </style>
         """,
         width="stretch",
