@@ -185,6 +185,16 @@ class ModelManagerTests(unittest.TestCase):
 
         self.assertEqual(len(list(self.checkpoint_dir.glob("*.pt"))), 1)
 
+    def test_uploaded_checkpoint_name_replaces_stale_baseline_label(self):
+        checkpoint = b"uploaded custom checkpoint bytes" * 8
+        self.manager._display_name = "YOLOv8n baseline (640)"
+        self.manager._uploaded_filename = "best.pt"
+
+        with patch("app.components.model_loader.YOLO"):
+            self.manager.load_model(checkpoint, "cpu")
+
+        self.assertEqual(self.manager._display_name, "best.pt")
+
     def test_missing_default_and_release_raise_clear_error(self):
         metadata = {"message": "Not Found"}
         with patch(
