@@ -1,5 +1,6 @@
 """UI components for rendering tables and media."""
 
+import math
 from typing import Any
 
 import pandas as pd
@@ -227,7 +228,10 @@ def render_sidebar_settings(
     # Guard against stale or invalid session values before passing them to widgets.
     if resolved_imgsz not in (640, 1024):
         resolved_imgsz = 640
-    resolved_conf = min(max(resolved_conf, 0.0), 1.0)
+    if not math.isfinite(resolved_conf):
+        resolved_conf = 0.25
+    else:
+        resolved_conf = min(max(resolved_conf, 0.0), 1.0)
 
     st.sidebar.header("⚙️ Inference Settings")
 
