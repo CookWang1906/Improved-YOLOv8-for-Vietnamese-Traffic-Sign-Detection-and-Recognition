@@ -10,7 +10,7 @@ def render_results_table(
     download_label: str,
     key_prefix: str
 ):
-    """Render results table with centered cell content."""
+    """Render a responsive results table with centered cell content."""
 
     if not rows:
         return
@@ -35,12 +35,12 @@ def render_results_table(
     # Use a responsive HTML table instead of st.dataframe.
     # The fixed layout and wrapping keep every column visible on narrow screens.
     width_percentages = {
-        "ID": 6,
-        "Ảnh": 17,
+        "ID": 8,
+        "Ảnh": 15,
         "Tên biển báo": 22,
         "Độ tin cậy (%)": 13,
-        "Khung giới hạn": 27,
-        "Thời gian suy luận (ms)": 15,
+        "Khung giới hạn": 25,
+        "Thời gian suy luận (ms)": 17,
     }
 
     column_width_rules = []
