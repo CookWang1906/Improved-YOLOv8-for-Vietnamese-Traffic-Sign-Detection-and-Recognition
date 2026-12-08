@@ -84,7 +84,7 @@ def main():
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>YOLOv8 inference — Image batch • Video • Camera</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>Mô hình YOLO hỗ trợ nhận dạng biển báo giao thông qua hình ảnh, video và camera thời gian thực</p></div>', unsafe_allow_html=True)
 
     # Initialize state
     AppState.init()
@@ -155,12 +155,12 @@ def main():
         run_column, clear_column = st.columns(2)
         with run_column:
             run_clicked = render_run_button(
-                "🔍 Run Detection on All",
+                "🔍 Chạy phân tích trên tất cả ảnh",
                 disabled=not uploaded_files,
             )
         with clear_column:
             render_clear_button(
-                "🗑️ Clear Images",
+                "🗑️ Loại bỏ ảnh hiện tại",
                 on_click=clear_uploaded_images,
                 disabled=not uploaded_files,
             )
@@ -197,16 +197,16 @@ def main():
                 )
 
             progress.empty()
-            render_success(f"Processed {len(uploaded_files)} image(s).")
+            render_success(f"Đã phân tích xong {len(uploaded_files)} ảnh.")
 
         # Display image grid
         render_image_grid(AppState.get_processed_images())
 
     # ────────── MODE: TAKE PICTURE ──────────
     elif mode == "Take picture":
-        st.info("Ứng dụng cần quyền truy cập camera để chụp ảnh. Trình duyệt sẽ hỏi quyền khi bạn bật camera.")
+        st.info("Ứng dụng cần quyền truy cập camera để chụp ảnh.")
         allowed = st.checkbox(
-            "Tôi đồng ý cho phép ứng dụng truy cập camera",
+            "Đồng ý cho phép ứng dụng truy cập camera",
             key="camera_permission",
         )
         if allowed:
@@ -245,7 +245,7 @@ def main():
             run_col, delete_col = st.columns(2)
             with run_col:
                 run_camera = st.button(
-                    "🔍 Run Detection",
+                    "🔍 Chạy phân tích",
                     type="primary",
                     width="stretch",
                     disabled=not camera_images,
@@ -253,7 +253,7 @@ def main():
                 )
             with delete_col:
                 delete_camera = st.button(
-                    "🗑️ Delete Photos",
+                    "🗑️ Loại bỏ các ảnh hiện tại",
                     width="stretch",
                     disabled=not camera_images,
                     key="delete_camera_photos",
@@ -291,24 +291,24 @@ def main():
                 AppState.set_all_rows(rows)
                 progress.empty()
                 st.session_state["camera_capture_active"] = False
-                render_success("Đã phân tích " + str(total) + " ảnh từ camera.")
+                render_success("Đã phân tích xong " + str(total) + " ảnh từ camera.")
                 st.rerun()
 
         else:
-            st.warning("Camera chưa được bật. Hãy cấp quyền trong ứng dụng và cho phép trình duyệt sử dụng camera.")
+            st.warning("Camera chưa được bật. Vui lòng hãy cấp quyền cho ứng dụng sử dụng camera.")
 
         render_image_grid(AppState.get_processed_images())
 
     # ────────── MODE: REALTIME CAMERA ──────────
     elif mode == "Camera Realtime":
-        st.info("Camera Realtime cần quyền truy cập camera. Chọn Cho phép khi trình duyệt hiển thị yêu cầu.")
+        st.info("Ứng dụng cần quyền truy cập camera. Vui lòng chọn cho phép khi trình duyệt hiển thị yêu cầu.")
         allowed = st.checkbox(
-            "Tôi đồng ý cho phép ứng dụng truy cập camera",
+            "Đồng ý cho phép ứng dụng truy cập camera",
             key="realtime_camera_permission",
         )
         if allowed:
             camera_facing = st.radio(
-                "Chọn camera",
+                "Chọn hướng camera",
                 ["Camera trước", "Camera sau"],
                 horizontal=True,
                 key="realtime_camera_facing",
@@ -327,7 +327,7 @@ def main():
                 },
             )
         else:
-            st.warning("Camera đang tắt. Bật quyền truy cập để bắt đầu nhận diện realtime.")
+            st.warning("Camera đang tắt. Vui lòng bật quyền truy cập để có thể bắt đầu nhận diện thời gian thực.")
 
     # ────────── MODE: VIDEO ──────────
     elif mode == "Video file":
@@ -341,10 +341,10 @@ def main():
             with col1:
                 render_video_player(str(video_path))
             with col2:
-                render_info("Video loaded. Click **Process Video** to run frame-by-frame detection.")
+                render_info("Video đã được thêm vào thành công. Vui lòng nhắn nút phân tích để cho mô hình chạy nhận dạng theo từng khung hình.")
 
-            run_video = render_run_button("▶️ Process Video")
-            clear_video = render_clear_button("🗑️ Clear Video")
+            run_video = render_run_button("▶️ Phân tích Video")
+            clear_video = render_clear_button("🗑️ Loại bỏ Video")
 
             if clear_video:
                 AppState.shift_results()
@@ -358,7 +358,7 @@ def main():
 
                 sample_every = render_frame_sampler()
                 frame_placeholder = render_frame_placeholder()
-                progress_bar = render_progress_bar(0, "Processing video...")
+                progress_bar = render_progress_bar(0, "Đang phân tích video...")
 
                 frame_idx = 0
                 processed = 0
@@ -388,7 +388,7 @@ def main():
 
                 cap.release()
                 progress_bar.empty()
-                render_success(f"Processed {processed} frames from video.")
+                render_success(f"Đã phân tích xong {processed} khung hình trong video.")
                 # Clean up temp video file
                 video_path.unlink(missing_ok=True)
 
@@ -408,7 +408,7 @@ def main():
             render_results_table(
                 prev_rows,
                 "📋 Bảng dự đoán kết quả (Trước)",
-                "💾 Download CSV (Trước)",
+                "💾 Tải về bảng dạng CSV (Trước)",
                 "prev",
             )
 

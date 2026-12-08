@@ -36,11 +36,11 @@ def render_results_table(
     # st.html ensures CSS is interpreted as HTML/CSS instead of Markdown text.
     width_percentages = {
         "ID": 8,
-        "Ảnh": 15,
-        "Tên biển báo": 22,
-        "Độ tin cậy (%)": 13,
-        "Khung giới hạn": 25,
-        "Thời gian suy luận (ms)": 17,
+        "Ảnh": 18,
+        "Tên biển báo": 32,
+        "Độ tin cậy (%)": 10,
+        "Khung giới hạn": 20,
+        "Thời gian suy luận (ms)": 12,
     }
 
     column_width_rules = []
@@ -144,7 +144,7 @@ def render_image_grid(processed_images: list[dict]):
     if not processed_images:
         return
 
-    st.subheader("📸 Kết quả — Ảnh gốc vs Dự đoán của mô hình")
+    st.subheader("📸 Kết quả - Ảnh gốc vs Dự đoán của mô hình")
 
     for i in range(0, len(processed_images), 2):
         cols = st.columns(2)
@@ -160,11 +160,11 @@ def render_image_grid(processed_images: list[dict]):
                         st.image(item["annotated"], caption="Dự đoán", width="stretch")
 
 def render_video_player(video_path: str):
-    """Render video player."""
+    # Render video player.
     st.video(video_path)
 
 def render_device_selector(current_device: str, cuda_available: bool) -> str:
-    """Render device selector with CPU and CUDA/GPU options using buttons."""
+    # Render device selector with CPU and CUDA/GPU options using buttons.
     st.sidebar.markdown("**Cấu hình**")
 
     col1, col2 = st.sidebar.columns(2)
@@ -197,7 +197,7 @@ def render_device_selector(current_device: str, cuda_available: bool) -> str:
 
     # Show lock icon and tooltip if CUDA not available
     if not cuda_available:
-        st.sidebar.caption("🔒 CUDA/GPU is not available!")
+        st.sidebar.caption("🔒  CUDA/GPU is not available!")
 
     return st.session_state.get("device", current_device)
 
@@ -208,7 +208,8 @@ def render_sidebar_settings(
     current_conf: float | bool,
     cuda_available: bool | None = None,
 ) -> tuple[str, int, float]:
-    """Render sidebar settings, with backward-compatible argument support."""
+
+    # Render sidebar settings, with backward-compatible argument support.
     if isinstance(device_options, list):
         options = device_options
         resolved_device = str(current_device)
@@ -227,7 +228,7 @@ def render_sidebar_settings(
 
     imgsz = st.sidebar.radio(
         "Kích thước ảnh đầu vào",
-        [640, 1024],
+        [640px, 1024px],
         index=[640, 1024].index(resolved_imgsz),
         key="imgsz_select",
         horizontal=True,
