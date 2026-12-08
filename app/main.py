@@ -3,7 +3,9 @@
 import sys
 import hashlib
 import io
+import tempfile
 import threading
+import uuid
 from pathlib import Path
 
 # Add project root to path for app imports
@@ -12,6 +14,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import av
 import cv2
+import numpy as np
 import streamlit as st
 from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 import torch
@@ -58,9 +61,7 @@ class TrafficSignVideoProcessor(VideoProcessorBase):
             annotated, _, _ = self.engine.process_video_frame(
                 cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
             )
-        return av.VideoFrame.from_ndarray(
-            __import__("numpy").asarray(annotated), format="rgb24"
-        )
+        return av.VideoFrame.from_ndarray(np.asarray(annotated), format="rgb24")
 
 
 def get_model_manager(default_weights: Path) -> ModelManager:
@@ -75,6 +76,27 @@ def get_model_manager(default_weights: Path) -> ModelManager:
         manager = ModelManager(default_weights)
         st.session_state[manager_key] = manager
     return manager
+
+def get_session_video_path(suffix: str) -> Path:
+    """Return a per-session temporary video path to prevent cross-user collisions."""
+    session_id = st.session_state.setdefault("_video_temp_id", uuid.uuid4().hex)
+    temp_dir = Path(tempfile.gettempdir())
+    path = temp_dir / f"vn_traffic_video_{session_id}{suffix}"
+    for stale_path in temp_dir.glob(f"vn_traffic_video_{session_id}.*"):
+        if stale_path != path:
+            stale_path.unlink(missing_ok=True)
+    return path
+
+
+def clear_session_video_files(reset_id: bool = False) -> None:
+    """Remove this session's temporary video files."""
+    session_id = st.session_state.get("_video_temp_id")
+    if session_id:
+        temp_dir = Path(tempfile.gettempdir())
+        for video_path in temp_dir.glob(f"vn_traffic_video_{session_id}.*"):
+            video_path.unlink(missing_ok=True)
+    if reset_id:
+        st.session_state.pop("_video_temp_id", None)
 
 
 def main():
@@ -132,8 +154,7 @@ def main():
     def do_full_reset():
         AppState.reset_all()
         model_manager.reset()
-        for temporary_video in Path(".").glob("temp_video.*"):
-            temporary_video.unlink(missing_ok=True)
+        clear_session_video_files(reset_id=True)
 
     render_reset_button(on_click=do_full_reset)
 
@@ -325,7 +346,7 @@ def main():
             )
             facing_mode = "user" if camera_facing == "Camera trước" else "environment"
             webrtc_streamer(
-                key="traffic-sign-realtime-" + facing_mode,
+                key=f"traffic-sign-realtime-{facing_mode}-{device}-{imgsz}-{conf:.2f}",
                 video_processor_factory=lambda: TrafficSignVideoProcessor(engine),
                 media_stream_constraints={
                     "video": {"facingMode": {"ideal": facing_mode}},
@@ -347,10 +368,7 @@ def main():
             video_suffix = Path(video_file.name).suffix.lower()
             if video_suffix not in {".mp4", ".avi", ".mov", ".mkv"}:
                 video_suffix = ".mp4"
-            video_path = Path(f"temp_video{video_suffix}")
-            for stale_video in Path(".").glob("temp_video.*"):
-                if stale_video != video_path:
-                    stale_video.unlink(missing_ok=True)
+            video_path = get_session_video_path(video_suffix)
             video_path.write_bytes(video_file.getvalue())
 
             col1, col2 = st.columns([3, 1])
@@ -370,7 +388,7 @@ def main():
 
             if clear_video:
                 AppState.clear_uploaded_video()
-                video_path.unlink(missing_ok=True)
+                clear_session_video_files()
                 st.rerun()
 
             if run_video:
