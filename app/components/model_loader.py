@@ -54,6 +54,7 @@ class ModelManager:
         self._current_weights_hash = None
         self._current_device = None
         self._display_name = None
+        self._uploaded_filename: str | None = None
         self._default_checkpoint_path: Path | None = None
 
     @staticmethod
@@ -274,15 +275,20 @@ class ModelManager:
         """Load an uploaded, local default, or verified release checkpoint."""
         if weights_bytes:
             weights_path, digest = self._archive_checkpoint(weights_bytes)
-            # The uploader sets this label when the file is selected.
-            if not self._display_name:
-                self._display_name = "Uploaded model"
+            # Always bind the visible label to the active uploaded checkpoint.
+            # Do not preserve a stale baseline label from an earlier model load.
+            self._display_name = (
+                Path(self._uploaded_filename).name
+                if self._uploaded_filename
+                else "Uploaded model"
+            )
         else:
             source_path = self.default_weights_path
             if not source_path.is_file():
                 source_path = self._download_default_checkpoint()
             weights_path, digest = self._archive_checkpoint(source_path)
             self._display_name = "YOLOv8n baseline (640)"
+            self._uploaded_filename = None
 
         weights_hash = digest
         if (
@@ -303,6 +309,7 @@ class ModelManager:
         self._current_weights_hash = None
         self._current_device = None
         self._display_name = None
+        self._uploaded_filename = None
 
     def render_uploader(self) -> bytes | None:
         """Render model uploader in sidebar and return selected checkpoint bytes."""
@@ -332,8 +339,9 @@ class ModelManager:
                 st.error(f"❌ {message}")
                 return None
 
-            self._display_name = weights_file.name
-            st.success(f"✅ Model loaded: {weights_file.name}")
+            self._uploaded_filename = Path(weights_file.name).name
+            self._display_name = self._uploaded_filename
+            st.success(f"✅ Model loaded: {self._uploaded_filename}")
             return file_bytes
         return None
 
