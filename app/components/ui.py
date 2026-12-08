@@ -32,53 +32,58 @@ def render_results_table(
     existing_cols = [c for c in display_cols if c in df.columns]
     df = df[existing_cols]
 
-    # Center-align ALL columns using Streamlit native API
+    # Keep column_config limited to arguments supported by Streamlit 1.52.2.
+    # Cell alignment is applied with Pandas Styler instead.
     column_config = {
-        col: st.column_config.Column(
-            label=col,
-            alignment="center",
-            width=None,
-        )
+        col: st.column_config.Column(label=col, width=None)
         for col in existing_cols
     }
 
-    # ID column
     if "ID" in existing_cols:
         column_config["ID"] = st.column_config.NumberColumn(
             "ID",
             width="small",
             format="%d",
-            alignment="center",
         )
 
-    # Column 3: "Tên biển báo" - align LEFT
-    if "Tên biển báo" in existing_cols:
-        column_config["Tên biển báo"] = st.column_config.Column(
-            "Tên biển báo",
-            alignment="left",
-            width=None,
-        )
-
-    # Confidence column
     if "Độ tin cậy (%)" in existing_cols:
         column_config["Độ tin cậy (%)"] = st.column_config.NumberColumn(
             "Độ tin cậy (%)",
             width="small",
             format="%.1f",
-            alignment="center",
         )
 
-    # Last column: "Thời gian suy luận (ms)" - align RIGHT
     if "Thời gian suy luận (ms)" in existing_cols:
         column_config["Thời gian suy luận (ms)"] = st.column_config.NumberColumn(
             "Thời gian suy luận (ms)",
-            alignment="right",
             format="%.1f",
         )
 
-    # Render table
+    # Streamlit 1.52.2 raises TypeError for Column(alignment=...).
+    # Pandas Styler lets us preserve the requested cell alignment without
+    # relying on that unsupported column_config argument.
+    styled_df = df.style.set_properties(**{"text-align": "center"})
+
+    if "Tên biển báo" in existing_cols:
+        styled_df = styled_df.set_properties(
+            subset=["Tên biển báo"],
+            **{"text-align": "left"},
+        )
+
+    if "Thời gian suy luận (ms)" in existing_cols:
+        styled_df = styled_df.set_properties(
+            subset=["Thời gian suy luận (ms)"],
+            **{"text-align": "right"},
+        )
+
+    # Center the header labels as well as the body cells.
+    styled_df = styled_df.set_table_styles(
+        [{"selector": "th", "props": [("text-align", "center")]}],
+        overwrite=False,
+    )
+
     st.dataframe(
-        df,
+        styled_df,
         column_config=column_config,
         width="stretch",
         hide_index=True,
