@@ -56,6 +56,7 @@ class ModelManager:
         self._display_name = None
         self._uploaded_filename: str | None = None
         self._pending_upload_bytes: bytes | None = None
+        self._awaiting_upload = False
         self._default_checkpoint_path: Path | None = None
 
     @staticmethod
@@ -69,6 +70,11 @@ class ModelManager:
     @property
     def is_loaded(self) -> bool:
         return self._model is not None
+
+    @property
+    def awaiting_upload(self) -> bool:
+        """Whether a model replacement was requested and a new file is required."""
+        return self._awaiting_upload
 
     def validate_pt_file(self, file_bytes: bytes) -> tuple[bool, str]:
         """Validate uploaded .pt files using their archive signature and YOLO."""
@@ -280,6 +286,7 @@ class ModelManager:
             weights_bytes = self._pending_upload_bytes
 
         if weights_bytes:
+            self._awaiting_upload = False
             weights_path, digest = self._archive_checkpoint(weights_bytes)
             # Always bind the visible label to the active uploaded checkpoint.
             # Do not preserve a stale baseline label from an earlier model load.
@@ -289,6 +296,10 @@ class ModelManager:
                 else "Uploaded model"
             )
         else:
+            if self._awaiting_upload:
+                raise RuntimeError(
+                    "Upload a new .pt checkpoint before continuing with the replacement model."
+                )
             source_path = self.default_weights_path
             if not source_path.is_file():
                 source_path = self._download_default_checkpoint()
@@ -309,8 +320,9 @@ class ModelManager:
 
         return self._model
 
-    def reset(self):
-        """Reset the in-memory model cache and display state."""
+    def reset(self, await_upload: bool = False):
+        """Reset the model cache, optionally waiting for a replacement upload."""
+        self._awaiting_upload = bool(await_upload)
         self._model = None
         self._current_weights_hash = None
         self._current_device = None
@@ -323,7 +335,7 @@ class ModelManager:
         if self.is_loaded and self._display_name:
             st.success(f"✅ Model: {self._display_name}")
             if st.button("🔄 Thay đổi model", width="stretch"):
-                self.reset()
+                self.reset(await_upload=True)
                 # Clear the prior upload from AppState as well as the model cache;
                 # otherwise the next rerun silently reloads the old checkpoint.
                 st.session_state["weights_bytes"] = None
