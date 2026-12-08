@@ -14,7 +14,7 @@ docs/references/
 /app/model_checkpoints/
 
 # Log files; keep the logs for debugging and analysis
-results/logs/
+results/logs/*.log
 
 # Keep trained weights, but not other Ultralytics run outputs
 /runs/*
