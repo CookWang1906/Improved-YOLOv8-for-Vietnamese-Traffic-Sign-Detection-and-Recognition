@@ -148,6 +148,8 @@ def main():
         # set_mode already handles reset and rerun
 
     mode = AppState.get_mode()
+    if mode != "Video file":
+        clear_session_video_files()
     render_mode_header(mode)
 
     # ────────── Sidebar: Reset Button (Full Reset - like F5) ──────────
