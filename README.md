@@ -15,9 +15,9 @@ Repository nghiên cứu YOLOv8n cho 52 lớp biển báo giao thông Việt Nam
 | Chuẩn bị dữ liệu | Đã có | Chia train/val/test và loại bỏ nhãn rỗng, ảnh trùng, ảnh mờ |
 | Baseline YOLOv8n 640 | Đã huấn luyện | Có trọng số `best.pt`, log và kết quả eval |
 | YOLOv8n 1024 | Đã huấn luyện | Có trọng số `best.pt`, log và kết quả eval |
-| P2 Head | Chưa triển khai | Chưa có mô hình/mã huấn luyện riêng |
-| Blur/augmentation ablation | Chưa triển khai | Chưa có cấu hình thí nghiệm hoàn chỉnh |
-| Wise-IoU loss | Chưa triển khai | Chưa có mã loss hoặc ablation |
+| P2 Head | Đã có cấu hình và script | Chưa kiểm tra khởi tạo model hoặc huấn luyện |
+| Blur/augmentation ablation | Đã có mã | Gaussian blur trainer flag; chưa huấn luyện |
+| Wise-IoU loss | Đã có mã | Wise-IoU v3 trainer flag; chưa huấn luyện |
 | Robustness/OOD test | Chưa triển khai | Chưa có bộ dữ liệu nhiễu tiêu chuẩn |
 | Streamlit demo | Chưa hoàn thiện | `app/main.py` hiện chưa có mã ứng dụng |
 | Unit test tiền xử lý | Đã đạt | 8/8 test data preparation đang pass |
@@ -31,7 +31,7 @@ Hai lần đánh giá baseline dùng cùng tập test gồm 477 ảnh và 1,289 
 | YOLOv8n, 640 | 0.8794 | 0.9025 | 0.9495 | 0.7354 |
 | YOLOv8n, 1024 | 0.9471 | 0.9093 | 0.9654 | 0.7586 |
 
-Mô hình 1024 cải thiện tổng thể, nhất là Precision (+0.0677) và mAP@50-95 (+0.0232). Kết luận chi tiết trong [docs/model-comparison-yolov8n.md](docs/model-comparison-yolov8n.md).
+Mô hình 1024 cải thiện tổng thể, nhất là Precision (+0.0677) và mAP@50-95 (+0.0232). Kết luận chi tiết trong [docs/model-comparison-yolov8n.md](docs/model-comparison-yolov8n.md). Cách chọn metric accuracy và đánh giá thời gian phản hồi cho ứng dụng được trình bày trong [docs/model-metric-selection.md](docs/model-metric-selection.md).
 
 ## Cấu trúc thư mục
 
@@ -98,7 +98,24 @@ python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n/wei
 python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n_1024/weights/best.pt" --imgsz 1024
 ```
 
-Script huấn luyện hiện chỉ cung cấp cấu hình baseline 640. Việc huấn luyện 1024 nên được chuyển sang script/cấu hình CLI riêng để tái lập thí nghiệm.
+Script baseline vẫn dùng cấu hình 640. Cấu hình YOLOv8n-P2 52 lớp nằm tại `configs/yolov8n-p2.yaml`; `src/training/train_p2.py` khởi tạo các lớp tương ứng từ checkpoint baseline cục bộ.
+
+P2 chưa được khởi tạo runtime, huấn luyện hoặc đánh giá. Sau khi xác minh model graph, có thể bắt đầu huấn luyện bằng:
+
+```powershell
+python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0
+
+# P2 + Gaussian blur
+python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --blur
+
+# P2 + Wise-IoU v3
+python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --wise-iou
+
+# P2 + Gaussian blur + Wise-IoU v3
+python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --blur --wise-iou
+```
+
+Blur uses probability 0.15 with a 5x5 Gaussian kernel and sigma 0.5-1.5. Wise-IoU v3 uses alpha 1.9, delta 3.0, and a 0.01 running-mean update. Runs default to seed 0. Pass `--seed` to compare additional seeds. The ablation code has only component-level tests; validate model construction and trainer integration before training. Pass `--weights` if the baseline checkpoint is elsewhere. The script does not download weights automatically.
 
 ## Kiểm tra
 
