@@ -162,6 +162,11 @@ class AppState:
         st.session_state[cls.KEY_PROCESSED_IMAGES] = []
 
     @classmethod
+    def clear_uploaded_video(cls):
+        """Invalidate the video uploader so the selected file is removed."""
+        st.session_state[cls.KEY_VIDEO_UPLOAD_VERSION] += 1
+
+    @classmethod
     def shift_results(cls):
         """Shift current results to previous, clear current (max 2 tables)."""
         current = cls.get_all_rows()
