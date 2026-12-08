@@ -132,7 +132,8 @@ def main():
     def do_full_reset():
         AppState.reset_all()
         model_manager.reset()
-        Path("temp_video.mp4").unlink(missing_ok=True)
+        for temporary_video in Path(".").glob("temp_video.*"):
+            temporary_video.unlink(missing_ok=True)
 
     render_reset_button(on_click=do_full_reset)
 
@@ -343,7 +344,13 @@ def main():
         video_file = render_video_uploader()
 
         if video_file:
-            video_path = Path("temp_video.mp4")
+            video_suffix = Path(video_file.name).suffix.lower()
+            if video_suffix not in {".mp4", ".avi", ".mov", ".mkv"}:
+                video_suffix = ".mp4"
+            video_path = Path(f"temp_video{video_suffix}")
+            for stale_video in Path(".").glob("temp_video.*"):
+                if stale_video != video_path:
+                    stale_video.unlink(missing_ok=True)
             video_path.write_bytes(video_file.getvalue())
 
             col1, col2 = st.columns([3, 1])
