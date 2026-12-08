@@ -569,8 +569,8 @@ def main() -> None:
         description="Prepare train/val/test data after EDA.",
     )
     parser.add_argument("--raw-data", type=Path, default=project_root / "data" / "raw-data")
-    parser.add_argument("--eda-check", type=Path, default=project_root / "results" / "eda-check")
-    parser.add_argument("--eda-statistics", type=Path, default=project_root / "results" / "eda-statistics")
+    parser.add_argument("--eda-check", type=Path, default=project_root / "results" / "eda" / "eda-check")
+    parser.add_argument("--eda-statistics", type=Path, default=project_root / "results" / "eda" / "eda-statistics")
     parser.add_argument("--output-dir", type=Path, default=project_root / "data" / "processed-data")
     parser.add_argument("--dataset-yaml", type=Path, default=project_root / "configs" / "dataset.yaml")
     parser.add_argument("--blur-threshold", type=float, default=0.0)
