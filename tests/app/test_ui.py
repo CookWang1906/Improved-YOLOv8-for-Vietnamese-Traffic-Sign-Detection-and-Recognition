@@ -1,10 +1,42 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from app.components.ui import render_results_table, render_sidebar_settings
+from app.components.ui import render_image_grid, render_results_table, render_sidebar_settings
 
 
 class ResultsTableTests(unittest.TestCase):
+    def test_image_grid_warns_when_no_identifiable_sign_is_found(self):
+        class FakeColumn:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                return False
+
+        columns = [
+            [FakeColumn()],
+            [FakeColumn(), FakeColumn()],
+        ]
+        image = object()
+
+        with (
+            patch("app.components.ui.st.subheader"),
+            patch("app.components.ui.st.columns", side_effect=columns),
+            patch("app.components.ui.st.markdown"),
+            patch("app.components.ui.st.image"),
+            patch("app.components.ui.st.warning") as warning,
+        ):
+            render_image_grid([{
+                "idx": 1,
+                "name": "no_sign.jpg",
+                "original": image,
+                "annotated": image,
+                "unidentified": True,
+            }])
+
+        warning.assert_called_once()
+        self.assertIn("tối thiểu 5%", warning.call_args.args[0])
+
     def test_table_cells_and_headers_are_centered(self):
         rows = [
             {
