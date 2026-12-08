@@ -7,6 +7,7 @@ import math
 import os
 import random
 import shutil
+import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -466,8 +467,6 @@ def create_split_dataset(
         raise ValueError("Kết quả EDA không có class để tạo cấu hình dataset.")
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(f"Thư mục dữ liệu đích không rỗng: {output_dir}")
-    if dataset_yaml_path.exists():
-        raise FileExistsError(f"File cấu hình đã tồn tại, không ghi đè: {dataset_yaml_path}")
     if any(
         decision.status == "keep" and decision.split not in SPLIT_NAMES
         for decision in decisions
@@ -516,10 +515,27 @@ def create_split_dataset(
         "test": "test/images",
         "names": {class_id: name for class_id, name in enumerate(eda_results.classes)},
     }
-    dataset_yaml_path.write_text(
-        yaml.safe_dump(dataset_config, sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
-    )
+    temporary_yaml_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=dataset_yaml_path.parent,
+            suffix=".yaml.tmp",
+            delete=False,
+        ) as temporary_yaml:
+            temporary_yaml_path = Path(temporary_yaml.name)
+            yaml.safe_dump(
+                dataset_config,
+                temporary_yaml,
+                sort_keys=False,
+                allow_unicode=True,
+            )
+        os.replace(temporary_yaml_path, dataset_yaml_path)
+        temporary_yaml_path = None
+    finally:
+        if temporary_yaml_path is not None:
+            temporary_yaml_path.unlink(missing_ok=True)
 
     summary = summarize_decisions(decisions)
     summary.update(
