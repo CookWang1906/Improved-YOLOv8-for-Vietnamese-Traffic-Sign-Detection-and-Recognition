@@ -210,6 +210,8 @@ def render_mode_selector(modes: list[str], current_mode: str) -> str:
     mode_labels = {
         "Images (batch)": "Hình ảnh",
         "Video file": "Video",
+        "Take picture": "Chụp ảnh",
+        "Camera Realtime": "Camera Realtime",
     }
     display_modes = [mode_labels.get(m, m) for m in modes]
     current_display = mode_labels.get(current_mode, current_mode)

@@ -18,6 +18,9 @@ class AppState:
     KEY_IMAGE_UPLOAD_VERSION = "image_upload_version"
     KEY_VIDEO_UPLOAD_VERSION = "video_upload_version"
     KEY_MODEL_UPLOAD_VERSION = "model_upload_version"
+    KEY_CAMERA_IMAGES = "camera_images"
+    KEY_CAMERA_CAPTURE_VERSION = "camera_capture_version"
+    KEY_CAMERA_CAPTURE_ACTIVE = "camera_capture_active"
 
     DEFAULTS = {
         KEY_ALL_ROWS: [],
@@ -31,6 +34,9 @@ class AppState:
         KEY_IMAGE_UPLOAD_VERSION: 0,
         KEY_VIDEO_UPLOAD_VERSION: 0,
         KEY_MODEL_UPLOAD_VERSION: 0,
+        KEY_CAMERA_IMAGES: [],
+        KEY_CAMERA_CAPTURE_VERSION: 0,
+        KEY_CAMERA_CAPTURE_ACTIVE: True,
     }
 
     @classmethod
@@ -132,16 +138,24 @@ class AppState:
                 cls.KEY_IMAGE_UPLOAD_VERSION,
                 cls.KEY_VIDEO_UPLOAD_VERSION,
                 cls.KEY_MODEL_UPLOAD_VERSION,
+                cls.KEY_CAMERA_CAPTURE_VERSION,
             )
+        }
+        # Preserve detection result tables; reset input/settings and transient previews.
+        preserved_results = {
+            cls.KEY_ALL_ROWS: cls.get_all_rows(),
+            cls.KEY_PREV_ROWS: cls.get_prev_rows(),
         }
         for key, default in cls.DEFAULTS.items():
             st.session_state[key] = default.copy() if isinstance(default, list) else default
+        st.session_state[cls.KEY_ALL_ROWS] = preserved_results[cls.KEY_ALL_ROWS]
+        st.session_state[cls.KEY_PREV_ROWS] = preserved_results[cls.KEY_PREV_ROWS]
 
         for key, version in upload_versions.items():
             st.session_state[key] = version
 
         # Delete widget keys so they re-render with new defaults from DEFAULTS
-        for widget_key in ("imgsz_select", "conf_select", "mode_radio", "video_sample"):
+        for widget_key in ("imgsz_select", "conf_select", "mode_radio", "video_sample", "camera_permission", "realtime_camera_permission", "camera_capture_again"):
             st.session_state.pop(widget_key, None)
 
     @classmethod

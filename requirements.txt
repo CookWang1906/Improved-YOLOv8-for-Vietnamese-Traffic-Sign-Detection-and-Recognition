@@ -16,3 +16,6 @@ Pillow==11.3.0
 PyYAML==6.0.3
 tqdm==4.67.1
 ipykernel==7.3.0
+
+streamlit-webrtc>=0.63.4
+av>=14.0.0
