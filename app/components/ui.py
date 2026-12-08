@@ -39,11 +39,11 @@ def render_results_table(
     # st.html ensures CSS is interpreted as HTML/CSS instead of Markdown text.
     width_percentages = {
         "ID": 8,
-        "Ảnh": 18,
+        "Ảnh": 14,
         "Tên biển báo": 32,
         "Độ tin cậy (%)": 10,
-        "Khung giới hạn": 20,
-        "Thời gian suy luận (ms)": 12,
+        "Khung giới hạn": 26,
+        "Thời gian suy luận (ms)": 10,
     }
 
     column_width_rules = []
@@ -293,8 +293,8 @@ def render_reset_button(on_click=None):
 def render_mode_header(mode: str):
     """Render mode-specific header."""
     headers = {
-        "Images (batch)": "🖼️ Input type: Hình ảnh",
-        "Video file": "🎥 Input type: Video",
+        "Images (batch)": "🖼️ Dữ liệu đầu vào: Hình ảnh",
+        "Video file": "🎥 Dữ liệu đầu vào: Video",
     }
     st.markdown(f"### {headers.get(mode, mode)}")
 

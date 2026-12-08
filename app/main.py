@@ -237,7 +237,7 @@ def main():
 
     # ────────── MODE: TAKE PICTURE ──────────
     elif mode == "Take picture":
-        st.info("Ứng dụng cần quyền truy cập camera để chụp ảnh.")
+        st.info("Ứng dụng cần quyền truy cập camera để có thể chụp ảnh.")
         allowed = st.checkbox(
             "Đồng ý cho phép ứng dụng truy cập camera",
             key="camera_permission",
