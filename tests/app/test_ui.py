@@ -64,7 +64,7 @@ class ResultsTableTests(unittest.TestCase):
             patch("app.components.ui.render_device_selector", return_value="cpu"),
             patch("app.components.ui.st.sidebar.slider", return_value=0.25) as slider,
         ):
-            render_sidebar_settings("cpu", 800, 640, 1.5, False)
+            render_sidebar_settings(["cpu"], "cpu", 800, 1.5, False)
 
         self.assertEqual(radio.call_args.kwargs["index"], 0)
         self.assertEqual(slider.call_args.args[3], 1.0)
