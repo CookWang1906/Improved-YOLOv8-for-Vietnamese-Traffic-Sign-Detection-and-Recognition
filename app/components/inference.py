@@ -76,6 +76,16 @@ class InferenceEngine:
         """Convert YOLO result to table rows with required columns."""
         rows = []
         eligible_boxes = self.eligible_boxes(result)
+        if not eligible_boxes:
+            return [{
+                "ID": img_idx,
+                "Ảnh": img_name,
+                "Tên biển báo": "Undefined",
+                "Độ tin cậy (%)": float("nan"),
+                "Khung giới hạn": "Undefined",
+                "Thời gian suy luận (ms)": float("nan"),
+            }]
+
         cls_counter = Counter(int(box.cls[0]) for box in eligible_boxes)
 
         for cls_id, count in cls_counter.items():
