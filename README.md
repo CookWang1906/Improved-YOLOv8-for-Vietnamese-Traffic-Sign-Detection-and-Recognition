@@ -77,7 +77,11 @@ Các notebook sau mô tả quy trình EDA và tiền xử lý:
 - `notebooks/01_eda_statistics.ipynb`
 - `notebooks/02_data_preparation.ipynb`
 
-Mã tiền xử lý trong `src/data_preparation.py` hỗ trợ kiểm tra EDA, loại lỗi nhãn, phát hiện ảnh trùng/gần trùng, đo độ mờ và tạo dữ liệu train/val/test. Luồng này chưa được bọc thành CLI đầy đủ; hiện nên chạy qua notebook hoặc import các hàm trong mã nguồn.
+Mã tiền xử lý trong `src/data_preparation.py` hỗ trợ kiểm tra EDA, loại lỗi nhãn, phát hiện ảnh trùng/gần trùng, đo độ mờ và tạo dữ liệu train/val/test. Luồng có thể chạy bằng CLI:
+
+```powershell
+python src/data_preparation.py
+```
 
 Cấu hình dataset được viết tại [configs/dataset.yaml](configs/dataset.yaml), trỏ đến `data/processed-data/`.
 
