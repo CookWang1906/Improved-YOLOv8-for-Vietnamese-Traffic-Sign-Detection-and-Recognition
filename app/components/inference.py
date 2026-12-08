@@ -11,6 +11,9 @@ from ultralytics import YOLO
 
 from app.components.class_names import get_class_code, get_class_name_vie
 
+MIN_DETECTION_CONFIDENCE = 0.05
+
+
 class InferenceEngine:
     """Handles YOLOv8 inference on images, video frames, and camera input."""
 
@@ -26,19 +29,36 @@ class InferenceEngine:
         results = self.model.predict(
             source=image,
             imgsz=self.imgsz,
-            conf=self.conf,
+            # A confidence value below 5% is never treated as an identifiable sign.
+            conf=max(float(self.conf), MIN_DETECTION_CONFIDENCE),
             device=self.device,
             verbose=False,
         )
         elapsed = time.perf_counter() - start
         return results[0], elapsed
 
+    @staticmethod
+    def eligible_boxes(result) -> list:
+        """Return only detections meeting the minimum 5% confidence floor."""
+        boxes = getattr(result, "boxes", None)
+        if boxes is None:
+            return []
+        return [
+            box for box in boxes
+            if float(box.conf[0]) >= MIN_DETECTION_CONFIDENCE
+        ]
+
+    @classmethod
+    def has_detection(cls, result) -> bool:
+        """Whether at least one traffic-sign detection is identifiable."""
+        return bool(cls.eligible_boxes(result))
+
     def draw_boxes(self, image: Image.Image, result) -> Image.Image:
         """Draw bounding boxes on image using class codes (e.g., P124c)."""
         img = np.array(image)
         img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
 
-        for box in result.boxes:
+        for box in self.eligible_boxes(result):
             x1, y1, x2, y2 = map(int, box.xyxy[0])
             cls_id = int(box.cls[0])
             conf = float(box.conf[0])
@@ -55,10 +75,13 @@ class InferenceEngine:
     def build_result_rows(self, result, img_idx: int, img_name: str, elapsed_ms: float) -> list[dict]:
         """Convert YOLO result to table rows with required columns."""
         rows = []
-        cls_counter = Counter(int(box.cls[0]) for box in result.boxes)
+        eligible_boxes = self.eligible_boxes(result)
+        cls_counter = Counter(int(box.cls[0]) for box in eligible_boxes)
 
         for cls_id, count in cls_counter.items():
-            boxes_this_cls = [box for box in result.boxes if int(box.cls[0]) == cls_id]
+            boxes_this_cls = [
+                box for box in eligible_boxes if int(box.cls[0]) == cls_id
+            ]
             confs = [float(box.conf[0]) for box in boxes_this_cls]
             avg_conf = sum(confs) / len(confs) if confs else 0.0
 
