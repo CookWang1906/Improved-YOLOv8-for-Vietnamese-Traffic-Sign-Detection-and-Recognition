@@ -152,7 +152,7 @@ class AppState:
         st.session_state["conf_select"] = cls.DEFAULTS[cls.KEY_CONF]
         st.session_state["mode_radio"] = "Hình ảnh"
 
-        for widget_key in ("video_sample", "camera_permission", "realtime_camera_permission", "camera_capture_again"):
+        for widget_key in ("video_sample", "camera_permission", "realtime_camera_permission", "realtime_camera_facing", "camera_capture_again"):
             st.session_state.pop(widget_key, None)
 
     @classmethod
