@@ -170,7 +170,8 @@ def main():
             AppState.shift_results()
             AppState.set_processed_images([])
 
-            # Process without progress bar
+            progress = st.progress(0, text="Đang phân tích ảnh...")
+            total_images = len(uploaded_files)
             for idx, up in enumerate(uploaded_files):
                 image = Image.open(up).convert("RGB")
                 result, elapsed = engine.run_inference(image)
@@ -190,7 +191,12 @@ def main():
                     "annotated": annotated,
                 })
                 AppState.set_processed_images(processed)
+                progress.progress(
+                    (idx + 1) / total_images,
+                    text=f"Đang phân tích ảnh {idx + 1}/{total_images}...",
+                )
 
+            progress.empty()
             render_success(f"Processed {len(uploaded_files)} image(s).")
 
         # Display image grid
@@ -290,10 +296,20 @@ def main():
             key="realtime_camera_permission",
         )
         if allowed:
+            camera_facing = st.radio(
+                "Chọn camera",
+                ["Camera trước", "Camera sau"],
+                horizontal=True,
+                key="realtime_camera_facing",
+            )
+            facing_mode = "user" if camera_facing == "Camera trước" else "environment"
             webrtc_streamer(
-                key="traffic-sign-realtime",
+                key="traffic-sign-realtime-" + facing_mode,
                 video_processor_factory=lambda: TrafficSignVideoProcessor(engine),
-                media_stream_constraints={"video": True, "audio": False},
+                media_stream_constraints={
+                    "video": {"facingMode": {"ideal": facing_mode}},
+                    "audio": False,
+                },
                 async_processing=True,
                 rtc_configuration={
                     "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
