@@ -39,18 +39,6 @@ class AppState:
         KEY_CAMERA_CAPTURE_ACTIVE: True,
     }
 
-    # Explicit values for keyed Streamlit widgets. These are assigned during
-    # reset (rather than deleted) so the browser-side widget state is reset too.
-    WIDGET_DEFAULTS = {
-        "imgsz_select": 640,
-        "conf_select": 0.25,
-        "mode_radio": "Images (batch)",
-        "video_sample": 5,
-        "camera_permission": False,
-        "realtime_camera_permission": False,
-        "realtime_camera_facing": "Camera trước",
-    }
-
     @classmethod
     def init(cls):
         """Initialize all session state keys with defaults."""
@@ -166,13 +154,9 @@ class AppState:
         for key, version in upload_versions.items():
             st.session_state[key] = version
 
-        # Set keyed widgets explicitly before Streamlit reruns the script.
-        # Removing keys alone can leave the previous browser-side values active.
-        for widget_key, default in cls.WIDGET_DEFAULTS.items():
-            st.session_state[widget_key] = default
-
-        # Button widgets are ephemeral and cannot be assigned a value.
-        st.session_state.pop("camera_capture_again", None)
+        # Delete widget keys so they re-render with new defaults from DEFAULTS
+        for widget_key in ("imgsz_select", "conf_select", "mode_radio", "video_sample", "camera_permission", "realtime_camera_permission", "camera_capture_again"):
+            st.session_state.pop(widget_key, None)
 
     @classmethod
     def clear_uploaded_images(cls):
