@@ -344,7 +344,7 @@ def render_mode_header(mode: str):
             </h3>
         </div>
         <style>
-            .mode-heading-icon svg { width:100%; height:100%; }
+            .mode-heading-icon svg {{ width:100%; height:100%; }}
         </style>
         """,
         width="stretch",
