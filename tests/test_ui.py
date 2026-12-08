@@ -1,7 +1,12 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from app.components.ui import render_results_table, render_sidebar_settings
+from app.components.ui import (
+    render_mode_header,
+    render_mode_selector,
+    render_results_table,
+    render_sidebar_settings,
+)
 
 
 class ResultsTableTests(unittest.TestCase):
@@ -21,19 +26,54 @@ class ResultsTableTests(unittest.TestCase):
 
         with (
             patch("app.components.ui.st.subheader"),
-            patch("app.components.ui.st.dataframe") as dataframe,
+            patch("app.components.ui.st.html") as html,
             patch("app.components.ui.st.download_button") as download_button,
         ):
             render_results_table(rows, "Results", "Download", "test")
 
-        rendered_table = dataframe.call_args.args[0].to_html()
-        self.assertIn("text-align: center", rendered_table)
-        self.assertIn("vertical-align: middle", rendered_table)
+        rendered_table = html.call_args.args[0]
+        self.assertIn("<table", rendered_table)
+        self.assertIn(".results-table thead th", rendered_table)
+        self.assertIn("text-align: center !important", rendered_table)
+        self.assertIn("vertical-align: middle !important", rendered_table)
+        self.assertIn(
+            ".results-table tbody td:nth-child(3) { text-align: left; }",
+            rendered_table,
+        )
+        self.assertIn(
+            ".results-table tbody td:nth-child(6) { text-align: right; }",
+            rendered_table,
+        )
         self.assertNotIn("Data type", rendered_table)
         self.assertNotIn("Loại dữ liệu", rendered_table)
         downloaded_csv = download_button.call_args.args[1]
         self.assertNotIn(b"Data type", downloaded_csv)
         self.assertNotIn("Loại dữ liệu".encode("utf-8"), downloaded_csv)
+
+    def test_mode_selector_keeps_internal_mode_values(self):
+        modes = ["Images (batch)", "Video file", "Take picture", "Camera Realtime"]
+        with (
+            patch("app.components.ui.st.sidebar.divider"),
+            patch("app.components.ui.st.sidebar.header"),
+            patch(
+                "app.components.ui.st.sidebar.radio",
+                return_value="Video file",
+            ) as radio,
+        ):
+            selected = render_mode_selector(modes, "Images (batch)")
+
+        self.assertEqual(selected, "Video file")
+        self.assertEqual(radio.call_args.args[1], modes)
+        self.assertEqual(radio.call_args.kwargs["format_func"]("Video file"), "Video")
+
+    def test_mode_header_renders_an_inline_svg_icon(self):
+        with patch("app.components.ui.st.html") as html:
+            render_mode_header("Video file")
+
+        rendered_header = html.call_args.args[0]
+        self.assertIn("<svg", rendered_header)
+        self.assertIn("Input type: Video", rendered_header)
+        self.assertEqual(html.call_args.kwargs["width"], "stretch")
 
     def test_device_and_image_size_use_clickable_radio_options(self):
         with (
