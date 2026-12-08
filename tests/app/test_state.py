@@ -33,6 +33,7 @@ class AppStateTests(unittest.TestCase):
             "conf_select": 0.8,
             "mode_radio": "Video",
             "camera_permission": True,
+            "realtime_camera_facing": "Camera sau",
         }
 
         with patch("app.components.state.st.session_state", session_state):
@@ -54,6 +55,7 @@ class AppStateTests(unittest.TestCase):
         self.assertEqual(session_state[AppState.KEY_MODEL_UPLOAD_VERSION], 5)
         self.assertEqual(session_state[AppState.KEY_CAMERA_CAPTURE_VERSION], 6)
         self.assertNotIn("camera_permission", session_state)
+        self.assertNotIn("realtime_camera_facing", session_state)
 
 
 if __name__ == "__main__":
