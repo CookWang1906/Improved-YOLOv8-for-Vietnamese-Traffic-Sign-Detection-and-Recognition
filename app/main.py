@@ -210,8 +210,17 @@ def main():
             key="camera_permission",
         )
         if allowed:
-            capture_key = "camera_capture_" + str(st.session_state.get("camera_capture_version", 0))
-            captured = st.camera_input("Chụp ảnh", key=capture_key)
+            if st.session_state.get("camera_capture_active", True):
+                capture_key = "camera_capture_" + str(st.session_state.get("camera_capture_version", 0))
+                captured = st.camera_input("Chụp ảnh", key=capture_key)
+            else:
+                captured = None
+                st.caption("Camera đã tắt sau khi phân tích.")
+                if st.button("📷 Chụp thêm ảnh", key="camera_capture_again"):
+                    st.session_state["camera_capture_active"] = True
+                    st.session_state["camera_capture_version"] += 1
+                    st.rerun()
+
             if captured is not None:
                 image_bytes = captured.getvalue()
                 digest = hashlib.sha256(image_bytes).hexdigest()
@@ -281,7 +290,9 @@ def main():
                     progress.progress(idx / total, text="Đang phân tích ảnh " + str(idx) + "/" + str(total) + "...")
                 AppState.set_all_rows(rows)
                 progress.empty()
+                st.session_state["camera_capture_active"] = False
                 render_success("Đã phân tích " + str(total) + " ảnh từ camera.")
+                st.rerun()
 
         else:
             st.warning("Camera chưa được bật. Hãy cấp quyền trong ứng dụng và cho phép trình duyệt sử dụng camera.")
