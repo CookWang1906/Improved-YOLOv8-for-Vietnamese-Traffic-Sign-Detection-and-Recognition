@@ -174,6 +174,10 @@ def main():
 
     # ────────── Load Model ──────────
     weights_bytes = AppState.get_weights_bytes()
+    if model_manager.awaiting_upload and not weights_bytes:
+        st.info("Upload a new .pt checkpoint to finish changing the model.")
+        st.stop()
+
     try:
         model = model_manager.load_model(weights_bytes, device)
     except (FileNotFoundError, RuntimeError, OSError) as exc:
