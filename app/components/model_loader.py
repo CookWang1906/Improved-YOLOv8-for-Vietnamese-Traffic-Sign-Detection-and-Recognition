@@ -54,6 +54,7 @@ class ModelManager:
         self._current_weights_hash = None
         self._current_device = None
         self._display_name = None
+        self._default_checkpoint_path: Path | None = None
 
     @staticmethod
     def _file_sha256(path: Path) -> str:
@@ -160,6 +161,9 @@ class ModelManager:
 
     def _download_default_checkpoint(self) -> Path:
         """Download and verify the pinned GitHub Release checkpoint atomically."""
+        if self._default_checkpoint_path and self._default_checkpoint_path.is_file():
+            return self._default_checkpoint_path
+
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
         download_url, expected_size, expected_digest = self._get_release_asset()
         destination = self.checkpoint_dir / f"{expected_digest}.pt"
@@ -167,6 +171,7 @@ class ModelManager:
         # A valid local copy avoids downloading the model again in this runtime.
         if destination.is_file():
             if self._file_sha256(destination) == expected_digest:
+                self._default_checkpoint_path = destination
                 return destination
             destination.unlink(missing_ok=True)
 
@@ -225,6 +230,7 @@ class ModelManager:
 
             os.replace(temporary_path, destination)
             temporary_path = None
+            self._default_checkpoint_path = destination
             return destination
         finally:
             if temporary_path is not None:
