@@ -60,8 +60,7 @@ def render_results_table(
         if column in existing_cols:
             index = existing_cols.index(column) + 1
             alignment_rules.append(
-                f".results-table th:nth-child({index}), "
-                f".results-table td:nth-child({index}) "
+                f".results-table tbody td:nth-child({index}) "
                 f"{{ text-align: {alignment}; }}"
             )
 
@@ -104,6 +103,12 @@ def render_results_table(
     .results-table th {
         background: var(--secondary-background-color);
         font-weight: 600;
+    }
+    .results-table thead th {
+        height: 3.5rem;
+        padding: 0.65rem 0.4rem;
+        text-align: center !important;
+        vertical-align: middle !important;
     }
     @media (max-width: 640px) {
         .results-table th,
@@ -255,17 +260,16 @@ def render_mode_selector(modes: list[str], current_mode: str) -> str:
     display_modes = [mode_labels.get(m, m) for m in modes]
     current_display = mode_labels.get(current_mode, current_mode)
 
-    new_display = st.sidebar.radio(
+    # Keep the widget value equal to the internal mode key. format_func
+    # changes only the displayed label, so reset state can use KEY_MODE directly.
+    return st.sidebar.radio(
         "Input Type",
-        display_modes,
-        index=display_modes.index(current_display) if current_display in display_modes else 0,
+        modes,
+        index=modes.index(current_mode) if current_mode in modes else 0,
+        format_func=lambda mode: mode_labels.get(mode, mode),
         key="mode_radio",
         label_visibility="collapsed",
     )
-
-    # Map back to internal mode
-    reverse_map = {v: k for k, v in mode_labels.items()}
-    return reverse_map.get(new_display, modes[0])
 
 def render_reset_button(on_click=None):
     """Render global reset button."""
@@ -279,12 +283,75 @@ def render_reset_button(on_click=None):
     )
 
 def render_mode_header(mode: str):
-    """Render mode-specific header."""
+    """Render the selected input-mode heading with a matching inline SVG icon."""
     headers = {
-        "Images (batch)": "🖼️ Input type: Hình ảnh",
-        "Video file": "🎥 Input type: Video",
+        "Images (batch)": "Input type: Hình ảnh",
+        "Video file": "Input type: Video",
+        "Take picture": "Input type: Chụp ảnh",
+        "Camera Realtime": "Input type: Camera Realtime",
     }
-    st.markdown(f"### {headers.get(mode, mode)}")
+    icons = {
+        "Images (batch)": """
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"
+                      fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="8.5" cy="8.5" r="1.6" fill="none"
+                        stroke="currentColor" stroke-width="1.6"/>
+                <path d="m21 15-5-5L5 21" fill="none"
+                      stroke="currentColor" stroke-width="1.8"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        """,
+        "Video file": """
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="13" height="14" rx="2"
+                      fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 10 5-3v10l-5-3z" fill="none"
+                      stroke="currentColor" stroke-width="1.8"
+                      stroke-linejoin="round"/>
+            </svg>
+        """,
+        "Take picture": """
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"
+                      fill="none" stroke="currentColor" stroke-width="1.8"
+                      stroke-linejoin="round"/>
+                <circle cx="12" cy="13" r="3.4" fill="none"
+                        stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+        """,
+        "Camera Realtime": """
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="13" height="12" rx="2"
+                      fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 10 5-3v10l-5-3z" fill="none"
+                      stroke="currentColor" stroke-width="1.8"
+                      stroke-linejoin="round"/>
+                <circle cx="7" cy="9.5" r="1" fill="currentColor"/>
+            </svg>
+        """,
+    }
+    icon = icons.get(mode, icons["Images (batch)"])
+    label = headers.get(mode, mode)
+
+    st.html(
+        f"""
+        <div style="display:flex;align-items:center;gap:0.65rem;
+                    margin:0.25rem 0 1rem 0;color:var(--text-color);">
+            <span style="display:inline-flex;width:1.7rem;height:1.7rem;
+                         flex:0 0 1.7rem;align-items:center;justify-content:center;">
+                {icon}
+            </span>
+            <h3 style="margin:0;font-size:1.35rem;font-weight:650;line-height:1.3;">
+                {label}
+            </h3>
+        </div>
+        <style>
+            svg { width:100%; height:100%; }
+        </style>
+        """,
+        width="stretch",
+    )
 
 def render_image_uploader() -> list:
     """Render multi-image uploader."""
