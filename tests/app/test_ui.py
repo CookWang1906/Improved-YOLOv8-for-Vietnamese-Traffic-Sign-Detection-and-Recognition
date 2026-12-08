@@ -54,6 +54,21 @@ class ResultsTableTests(unittest.TestCase):
         selectbox.assert_not_called()
         self.assertTrue(radio.call_args.kwargs["horizontal"])
 
+    def test_invalid_saved_image_size_and_confidence_are_sanitized(self):
+        with (
+            patch("app.components.ui.st.sidebar.header"),
+            patch(
+                "app.components.ui.st.sidebar.radio",
+                return_value=640,
+            ) as radio,
+            patch("app.components.ui.render_device_selector", return_value="cpu"),
+            patch("app.components.ui.st.sidebar.slider", return_value=0.25) as slider,
+        ):
+            render_sidebar_settings("cpu", 800, 640, 1.5, False)
+
+        self.assertEqual(radio.call_args.kwargs["index"], 0)
+        self.assertEqual(slider.call_args.args[3], 1.0)
+
     def test_cpu_button_switches_back_from_cuda(self):
         from app.components.ui import render_device_selector
 
