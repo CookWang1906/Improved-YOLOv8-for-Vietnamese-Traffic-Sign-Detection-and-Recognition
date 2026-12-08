@@ -73,7 +73,10 @@ def render_results_table(
         escape=True,
         border=0,
         classes="results-table",
-        float_format=lambda value: f"{value:.1f}",
+        float_format=lambda value: (
+            "NaN" if pd.isna(value) else f"{value:.1f}"
+        ),
+        na_rep="NaN",
     )
 
     responsive_css = """
@@ -128,7 +131,7 @@ def render_results_table(
     st.html(table_component, width="stretch")
 
     # Download CSV
-    csv = df.to_csv(index=False).encode("utf-8")
+    csv = df.to_csv(index=False, na_rep="NaN").encode("utf-8")
 
     st.download_button(
         download_label,
