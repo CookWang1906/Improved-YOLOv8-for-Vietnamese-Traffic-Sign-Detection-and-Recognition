@@ -116,7 +116,7 @@ def render_results_table(
     </style>
     """
 
-    responsive_rules = "\\n".join(column_width_rules + alignment_rules)
+    responsive_rules = "\n".join(column_width_rules + alignment_rules)
     table_component = (
         responsive_css
         + f"<style>{responsive_rules}</style>"
