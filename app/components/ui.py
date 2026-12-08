@@ -10,7 +10,7 @@ def render_results_table(
     download_label: str,
     key_prefix: str
 ):
-    """Render results table with centered cell content."""
+    """Render a responsive results table with centered cell content."""
 
     if not rows:
         return
@@ -32,81 +32,95 @@ def render_results_table(
     existing_cols = [c for c in display_cols if c in df.columns]
     df = df[existing_cols]
 
-    # Keep column_config limited to arguments supported by Streamlit 1.52.2.
-    # Cell alignment is applied with Pandas Styler instead.
-    column_config = {
-        col: st.column_config.Column(label=col, width=None)
-        for col in existing_cols
+    # Use a responsive HTML table instead of st.dataframe.
+    # The fixed layout and wrapping keep every column visible on narrow screens.
+    width_percentages = {
+        "ID": 8,
+        "Ảnh": 15,
+        "Tên biển báo": 22,
+        "Độ tin cậy (%)": 13,
+        "Khung giới hạn": 25,
+        "Thời gian suy luận (ms)": 17,
     }
 
-    if "ID" in existing_cols:
-        column_config["ID"] = st.column_config.NumberColumn(
-            "ID",
-            width=55,
-            format="%d",
-        )
+    column_width_rules = []
+    for index, column in enumerate(existing_cols, start=1):
+        width = width_percentages.get(column)
+        if width is not None:
+            column_width_rules.append(
+                f".results-table th:nth-child({index}), "
+                f".results-table td:nth-child({index}) {{ width: {width}%; }}"
+            )
 
-    if "Độ tin cậy (%)" in existing_cols:
-        column_config["Độ tin cậy (%)"] = st.column_config.NumberColumn(
-            "Độ tin cậy (%)",
-            width=135,
-            format="%.1f",
-        )
+    alignment_rules = []
+    for column, alignment in (
+        ("Tên biển báo", "left"),
+        ("Thời gian suy luận (ms)", "right"),
+    ):
+        if column in existing_cols:
+            index = existing_cols.index(column) + 1
+            alignment_rules.append(
+                f".results-table th:nth-child({index}), "
+                f".results-table td:nth-child({index}) "
+                f"{{ text-align: {alignment}; }}"
+            )
 
-    if "Thời gian suy luận (ms)" in existing_cols:
-        column_config["Thời gian suy luận (ms)"] = st.column_config.NumberColumn(
-            "Thời gian suy luận (ms)",
-            format="%.1f",
-        )
+    table_html = df.to_html(
+        index=False,
+        escape=True,
+        border=0,
+        classes="results-table",
+        float_format=lambda value: f"{value:.1f}",
+    )
 
-    # Streamlit 1.52.2 raises TypeError for Column(alignment=...).
-    # Pandas Styler lets us preserve the requested cell alignment without
-    # relying on that unsupported column_config argument.
-    styled_df = df.style.set_properties(
-        **{
-            "text-align": "center",
-            "vertical-align": "middle",
+    custom_css = """
+    <style>
+    .results-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .results-table {
+        width: 100%;
+        max-width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        color: var(--text-color);
+        margin: 0;
+    }
+    .results-table th,
+    .results-table td {
+        box-sizing: border-box;
+        padding: 0.5rem 0.4rem;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+        text-align: center;
+        vertical-align: middle;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: clamp(0.68rem, 1.5vw, 0.88rem);
+        line-height: 1.35;
+    }
+    .results-table th {
+        background: var(--secondary-background-color);
+        font-weight: 600;
+    }
+    @media (max-width: 640px) {
+        .results-table th,
+        .results-table td {
+            padding: 0.3rem 0.2rem;
+            font-size: 0.68rem;
+            line-height: 1.25;
         }
-    )
+    }
+    </style>
+    """
 
-    if "Tên biển báo" in existing_cols:
-        styled_df = styled_df.set_properties(
-            subset=["Tên biển báo"],
-            **{
-                "text-align": "left",
-                "vertical-align": "middle",
-            },
-        )
-
-    if "Thời gian suy luận (ms)" in existing_cols:
-        styled_df = styled_df.set_properties(
-            subset=["Thời gian suy luận (ms)"],
-            **{
-                "text-align": "right",
-                "vertical-align": "middle",
-            },
-        )
-
-    # Center the header labels as well as the body cells.
-    styled_df = styled_df.set_table_styles(
-        [
-            {
-                "selector": "th",
-                "props": [
-                    ("text-align", "center"),
-                    ("vertical-align", "middle"),
-                ],
-            }
-        ],
-        overwrite=False,
-    )
-
-    st.dataframe(
-        styled_df,
-        column_config=column_config,
-        width="stretch",
-        hide_index=True,
-        height=min(400, 35 * (len(df) + 1)),
+    responsive_rules = "\n".join(column_width_rules + alignment_rules)
+    st.markdown(
+        f"{custom_css}<style>{responsive_rules}</style>"
+        f'<div class="results-table-wrap">{table_html}</div>',
+        unsafe_allow_html=True,
     )
 
     # Download CSV
