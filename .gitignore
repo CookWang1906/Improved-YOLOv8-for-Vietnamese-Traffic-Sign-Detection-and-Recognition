@@ -6,11 +6,10 @@
 /runs/*
 !/runs/detect/
 /runs/detect/*
-!/runs/detect/baseline_yolov8n/
-/runs/detect/baseline_yolov8n/*
-!/runs/detect/baseline_yolov8n/weights/
-/runs/detect/baseline_yolov8n/weights/*
-!/runs/detect/baseline_yolov8n/weights/.gitkeep
+!/runs/detect/*/
+/runs/detect/*/*
+!/runs/detect/*/weights/
+!/runs/detect/*/weights/**
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
