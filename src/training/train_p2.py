@@ -15,6 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.training.augmentations import BlurAugmentationTrainerMixin
 from src.training.dataset_config import resolved_dataset_yaml
+from src.training.run_manifest import write_run_manifest
 from src.training.wise_iou import WiseIoUV3DetectionTrainer
 
 
@@ -102,8 +103,21 @@ def main() -> None:
         variant += "_blur"
     if args.wise_iou:
         variant += "_wiou_v3"
-    run_name = f"yolov8n_{variant}_{args.imgsz}"
+    run_name = f"yolov8n_{variant}_{args.imgsz}_seed{args.seed}"
     trainer = select_trainer(blur=args.blur, wise_iou=args.wise_iou)
+
+    hyperparameters = {
+        "epochs": args.epochs,
+        "imgsz": args.imgsz,
+        "batch": args.batch,
+        "optimizer": "AdamW",
+        "lr0": 0.01,
+        "seed": args.seed,
+        "device": device,
+        "workers": workers,
+        "blur": args.blur,
+        "wise_iou": args.wise_iou,
+    }
 
     print("\n=== BẮT ĐẦU HUẤN LUYỆN YOLOv8n-P2 ===")
     print(f"Config của mô hình: {MODEL_CONFIG}")
@@ -138,10 +152,22 @@ def main() -> None:
     best_weights = run_dir / "weights" / "best.pt"
     if not best_weights.is_file():
         raise FileNotFoundError(f"Huấn luyện xong nhưng không tìm thấy best.pt: {best_weights}")
- 
+
+    manifest_path = write_run_manifest(
+        run_dir,
+        seed=args.seed,
+        hyperparameters=hyperparameters,
+        device=str(device),
+        checkpoint_path=best_weights,
+        dataset_yaml_path=data_path,
+        processed_root=PROJECT_ROOT / "data" / "processed-data",
+        repo_root=PROJECT_ROOT,
+    )
+
     print("\n=== HUẤN LUYỆN BASELINE HOÀN TẤT ===")
     print(f"Thư mục run: {run_dir}")
     print(f"Best weights: {best_weights}")
+    print(f"Manifest: {manifest_path}")
 
 
 if __name__ == "__main__":
