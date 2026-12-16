@@ -1,8 +1,15 @@
 # Downloaded datasets; keep the class metadata needed by the project
 /data/*
+
+!/data/processed-data/
+/data/processed-data/*
+!/data/processed-data/classes.txt
+!/data/processed-data/preparation_manifest.csv
+!/data/processed-data/preparation_summary.json
+
 !/data/raw-data/
 /data/raw-data/*
-!/data/raw-data/.gitkeep
+!/data/raw-data/split_dataset/
 !/data/raw-data/classes.txt
 !/data/raw-data/classes_en.txt
 !/data/raw-data/classes_vie.txt
@@ -17,13 +24,13 @@ docs/references/
 results/logs/*.log
 
 # Keep trained weights, but not other Ultralytics run outputs
-/runs/*
-!/runs/detect/
-/runs/detect/*
-!/runs/detect/*/
-/runs/detect/*/*
-!/runs/detect/*/weights/
-!/runs/detect/*/weights/**
+runs/
+#!/runs/detect/
+#/runs/detect/*
+#!/runs/detect/*/
+#/runs/detect/*/*
+#!/runs/detect/*/weights/
+#!/runs/detect/*/weights/**
 
 # Python
 __pycache__/
