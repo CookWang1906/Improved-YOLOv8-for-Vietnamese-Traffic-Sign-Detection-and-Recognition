@@ -1,0 +1,17 @@
+﻿check,split,images,labels,detail
+split_counts,train,2228,2228,"train: 2228 images, 2228 labels"
+split_counts,val,477,477,"val: 477 images, 477 labels"
+split_counts,test,477,477,"test: 477 images, 477 labels"
+class_ids_contiguous_0_to_51,,,,True
+names_match_count_52,,,,True
+exact_duplicate_images_across_splits,,,,0
+near_duplicate_images_across_splits,,,,0
+bounding_box_leakage_across_splits,,,,0
+empty_class_ids,train,,,"empty_count=0, ids=[]"
+empty_class_ids,val,,,"empty_count=7, ids=[4, 11, 15, 21, 42, 47, 51]"
+empty_class_ids,test,,,"empty_count=7, ids=[1, 11, 19, 31, 33, 43, 44]"
+corrupted_images,,,,0
+unreadable_labels,,,,0
+multi_label_stems,,,,0
+unicode_label_issues,,,,0
+all_checks_passed,,,,False

@@ -1,0 +1,137 @@
+{
+  "project_root": "D:\\Programming\\.vscode\\Coding\\Data Science\\Improved-YOLOv8-for-Vietnamese-Traffic-Sign-Detection-and-Recognition",
+  "dataset_yaml": "D:\\Programming\\.vscode\\Coding\\Data Science\\Improved-YOLOv8-for-Vietnamese-Traffic-Sign-Detection-and-Recognition\\configs\\dataset.yaml",
+  "processed_root": "D:\\Programming\\.vscode\\Coding\\Data Science\\Improved-YOLOv8-for-Vietnamese-Traffic-Sign-Detection-and-Recognition\\data\\processed-data",
+  "split_counts": {
+    "train": {
+      "images": 2228,
+      "labels": 2228
+    },
+    "val": {
+      "images": 477,
+      "labels": 477
+    },
+    "test": {
+      "images": 477,
+      "labels": 477
+    }
+  },
+  "total_images": 3182,
+  "total_labels": 3182,
+  "images_equal_labels": true,
+  "class_ids_and_names": {
+    "dataset_class_count": 52,
+    "class_ids_contiguous_0_to_51": true,
+    "missing_class_ids": [],
+    "extra_class_ids": [],
+    "names_match_count_52": true,
+    "class_names": [
+      "W.224",
+      "W.205c",
+      "P.102",
+      "R.302a",
+      "W.205a",
+      "W.207",
+      "W.201a",
+      "P.123a",
+      "I.434a",
+      "R.303",
+      "P.130",
+      "I.409",
+      "R.415a",
+      "W.245a",
+      "P.106a*Xe tải",
+      "W.203c",
+      "P.117*",
+      "P.124a*",
+      "P.107",
+      "P.124d",
+      "P.103a",
+      "W.203b",
+      "W.221b",
+      "P.111",
+      "P.129",
+      "S.505a*Xe máy",
+      "W.246a",
+      "W.225",
+      "S.505a*Xe tải và công",
+      "P.104",
+      "S.505a*Xe tải",
+      "Camera",
+      "P.123b",
+      "W.202b",
+      "B.8a",
+      "P.137",
+      "P.139",
+      "W.205b",
+      "P.127*50",
+      "P.127*60",
+      "P.127*80",
+      "P.127*40",
+      "R.301e",
+      "W.239b*",
+      "W.233",
+      "I.407a",
+      "P.131a",
+      "P.124b1",
+      "W.210",
+      "P.124c",
+      "W.201b",
+      "W.246c"
+    ]
+  },
+  "empty_classes_per_split": {
+    "train": {
+      "present_class_count": 52,
+      "empty_class_ids": [],
+      "empty_class_count": 0
+    },
+    "val": {
+      "present_class_count": 45,
+      "empty_class_ids": [
+        4,
+        11,
+        15,
+        21,
+        42,
+        47,
+        51
+      ],
+      "empty_class_count": 7
+    },
+    "test": {
+      "present_class_count": 45,
+      "empty_class_ids": [
+        1,
+        11,
+        19,
+        31,
+        33,
+        43,
+        44
+      ],
+      "empty_class_count": 7
+    }
+  },
+  "duplicate_images": {
+    "exact_duplicate_images_across_splits": [],
+    "near_duplicate_images_across_splits": [],
+    "exact_duplicate_count": 0,
+    "near_duplicate_count": 0
+  },
+  "bounding_box_leakage": {
+    "bounding_box_leakage_across_splits": [],
+    "leakage_count": 0
+  },
+  "integrity": {
+    "corrupted_images": [],
+    "corrupted_image_count": 0,
+    "unreadable_or_empty_nonempty_labels": [],
+    "unreadable_label_count": 0,
+    "multi_label_stems": [],
+    "multi_label_stem_count": 0,
+    "unicode_label_issues": [],
+    "unicode_label_issue_count": 0
+  },
+  "all_checks_passed": false
+}
