@@ -23,6 +23,9 @@ docs/references/
 # Log files; keep the logs for debugging and analysis
 results/logs/*.log
 
+# Ignore PDF files; keep the PDF references for the project 
+*.pdf
+
 # Keep trained weights and key run artifacts; ignore other Ultralytics run outputs
 runs/detect/*/
 !runs/detect/*/
