@@ -2,10 +2,34 @@
 
 Đồ án nghiên cứu YOLOv8n cho 52 lớp biển báo giao thông Việt Nam. Repository có pipeline chuẩn bị dữ liệu, các run baseline và YOLOv8n-P2 (có ablation Blur và Wise-IoU v3), mã đánh giá trên test/small32/OOD, một ứng dụng Streamlit và kết quả thực nghiệm hoàn chỉnh.
 
-- Sinh viên thực hiện: Trần Quốc Hoàng - 3123580015
-- Năm thực hiện: 2026-2027
-- Môi trường huấn luyện: Kaggle, GPU Tesla T4 (2 GPU cho P2 batch 16, 1 GPU cho baseline)
-- Phiên bản: Python 3.13.16, PyTorch 2.11.0+cu130, Ultralytics 8.4.244
+<div align="center">
+  <img src="assets/hero.png" alt="YOLOv8 Vietnamese Traffic Sign Detection" width="100%">
+</div>
+
+## Demo
+
+<div align="center">
+  <img src="assets/demo.gif" alt="Demo ứng dụng phát hiện biển báo" width="100%">
+</div>
+
+---
+
+## Mục lục
+
+- [Trạng thái triển khai](#trạng-thái-triển-khai)
+- [Kết quả thực nghiệm chính](#kết-quả-thực-nghiệm-chính)
+- [Trả lời các câu hỏi nghiên cứu](#trả-lời-các-câu-hỏi-nghiên-cứu)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Cài đặt](#cài-đặt)
+- [Chuẩn bị dữ liệu](#chuẩn-bị-dữ-liệu)
+- [Huấn luyện và đánh giá](#huấn-luyện-và-đánh-gía)
+- [Đánh giá toàn bộ trên test, small32, OOD](#đánh-gía-toàn-bộ-trên-test-small32-ood)
+- [Streamlit demo](#streamlit-demo)
+- [Kiểm tra](#kiểm-tra)
+- [Tài liệu tham khảo](#tài-liệu-tham-khảo)
+- [Hạn chế](#hạn-chế)
+
+---
 
 ## Trạng thái triển khai
 
@@ -18,6 +42,8 @@
 | P2 + Wise-IoU v3 | Đã huấn luyện 1024, 3 seed; có checkpoint và log test |
 | Streamlit | Xử lý ảnh và video; demo được với checkpoint P2 |
 | Kiểm thử | 49 kiểm thử trong bốn thư mục test pass; `compileall` pass |
+
+---
 
 ## Kết quả thực nghiệm chính
 
@@ -58,6 +84,7 @@
 | P2 + Wise-IoU (3 seed) | 50, 49, 48 | trung bình 0,741 ± 0,012 |
 
 ### Thông số độ phức tạp
+
 - Baseline (cả 640 và 1024): 3.145.100 tham số, 8,7 GFLOPs.
 - P2: 3.079.104 tham số, 13,9 GFLOPs.
 - P2 có ít tham số hơn khoảng 2% nhưng nhiều FLOPs hơn khoảng 60%.
@@ -67,18 +94,23 @@
 ## Trả lời các câu hỏi nghiên cứu
 
 ### RQ1: Thêm tầng P2 có cải thiện phát hiện vật thể nhỏ không?
+
 **Kết luận:** Không có bằng chứng P2 cải thiện vật thể nhỏ ở cùng độ phân giải 1024.
+
 - Baseline 1024: mAP50-95 = 0,681; recall = 0,869.
 - P2 (3 seed): mAP50-95 = 0,664 ± 0,006; recall = 0,820.
 - P2 thấp hơn khoảng 0,017 mAP50-95 và 0,05 recall. Chênh lệch lớn hơn độ lệch chuẩn của P2 (0,006) khoảng 2–3 lần, nhưng baseline chỉ có một seed nên chưa khẳng định chắc chắn.
 
 ### RQ2: Blur augmentation có giúp mô hình chịu được ảnh mờ OOD không?
+
 **Kết luận:** Có xu hướng nhỏ theo hướng có lợi, nhưng chưa đủ bằng chứng thống kê với 3 seed.
+
 - P2: test 0,744 → OOD 0,263 (giảm 65%).
 - P2 + blur: test 0,751 → OOD 0,279 (giảm 63%).
 - Chênh lệch trên OOD: blur cao hơn 0,017, độ lệch chuẩn khoảng 0,02–0,03.
 
 ### RQ3: Đánh đổi giữa độ chính xác và chi phí tính toán
+
 **Kết luận:** Trong các cấu hình đã đo, baseline YOLOv8n ở 1024 chiếm ưu thế so với P2 và các biến thể P2 ở cả độ chính xác và tốc độ. P2 không đem lại lợi ích đủ để bù chi phí tăng gấp đôi latency. Baseline 640 là điểm nhanh nhất.
 
 ---
@@ -110,6 +142,8 @@
 └── tests/               # Tests cho app, data, model và training
 ```
 
+---
+
 ## Cài đặt
 
 ```powershell
@@ -123,9 +157,12 @@ Môi trường `.venv` đã kiểm chứng trên Windows dùng Python 3.12.7, Py
 
 Tải dataset từ Kaggle, giải nén vào `data/raw-data/` với cấu trúc `images/`, `labels/`, `classes.txt`. Cấu hình đã xử lý nằm ở `data/processed-data/` và được tham chiếu từ [configs/dataset.yaml](configs/dataset.yaml).
 
+---
+
 ## Chuẩn bị dữ liệu
 
 Các notebook mô tả quy trình EDA và tiền xử lý:
+
 - `notebooks/01_eda_check.ipynb`
 - `notebooks/01_eda_statistics.ipynb`
 - `notebooks/02_data_preparation.ipynb`
@@ -143,6 +180,8 @@ python src/evaluation/make_test_partitions.py
 ```
 
 Cấu hình dataset được viết tại [configs/dataset.yaml](configs/dataset.yaml), trỏ đến `data/processed-data/`.
+
+---
 
 ## Huấn luyện và đánh giá
 
@@ -173,6 +212,8 @@ python src/training/eval_baseline.py --weights "runs/detect/yolov8n_p2_1024_seed
 
 Mặc định script dùng seed 0; truyền `--seed` để chạy thêm seed.
 
+---
+
 ## Đánh giá toàn bộ trên test, small32, OOD
 
 ```powershell
@@ -181,6 +222,8 @@ python src/evaluation/eval_models.py
 python src/evaluation/eval_images.py
 ```
 
+---
+
 ## Streamlit demo
 
 ```powershell
@@ -188,6 +231,8 @@ streamlit run app/main.py
 ```
 
 Ứng dụng hỗ trợ xử lý nhiều ảnh và video. Mô hình mặc định là `runs/detect/baseline_yolov8n_seed0/weights/best.pt`; tải checkpoint P2 `.pt` trong sidebar để demo P2. Xem [app/README.md](app/README.md) để biết thêm về checkpoint và triển khai.
+
+---
 
 ## Kiểm tra
 
@@ -202,11 +247,15 @@ python -m compileall -q src app tests
 
 Các lệnh trên đã pass trong môi trường `.venv`: 49 tests và compile check.
 
+---
+
 ## Tài liệu tham khảo
 
 - Kết quả thực nghiệm chi tiết: [ket_qua_thuc_nghiem.md](ket_qua_thuc_nghiem.md)
 - Ma trận thí nghiệm: [exps/experiment_matrix.md](exps/experiment_matrix.md)
 - Tài liệu docs/: giới thiệu dự án, phương pháp, kết quả/hạn chế/hướng nghiên cứu tiếp theo
+
+---
 
 ## Hạn chế
 
