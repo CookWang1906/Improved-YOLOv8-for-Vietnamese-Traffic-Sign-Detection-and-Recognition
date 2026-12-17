@@ -17,7 +17,7 @@ YOLOv8n (nano) là mô hình phát hiện một giai đoạn (single-stage) nh�
 3. **Cải tiến kiến trúc**: YOLOv8n-P2 (thêm tầng P2 head) cho phát hiện vật thể nhỏ.
 4. **Ablation study**: Đánh giá đóng góp của Gaussian blur augmentation và Wise-IoU v3 loss.
 5. **Đánh giá toàn diện**: Test, small32 (vật thể < 32×32 px), OOD (motion blur 15 px), so sánh mAP, Precision, Recall, latency, tham số, FLOPs.
-6. **Triển khai demo**: Ứng dụng Streamlit cho ảnh, video, camera real-time.
+6. **Triển khai demo**: Ứng dụng Streamlit cho ảnh và video.
 
 ## 3. Câu hỏi nghiên cứu (RQ)
 

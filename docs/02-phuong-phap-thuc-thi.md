@@ -145,7 +145,6 @@ streamlit run app/main.py
 Tính năng:
 - Image Detection: upload nhiều ảnh, chọn checkpoint, confidence threshold, device.
 - Video Detection: xử lý frame, sampling, hiển thị FPS.
-- Webcam/Camera: real-time từ trình duyệt (cần HTTPS cho camera).
 - Sidebar: load `.pt` checkpoint, chọn 52 tên lớp từ `app/components/class_names.py`.
 
 ## 7. Kiểm thử tự động
