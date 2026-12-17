@@ -1,0 +1,398 @@
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3651.3±1238.0 MB/s, size: 246.9 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 17.1it/s 3.5s0.1s
+                   all        477       1289      0.926      0.899      0.952      0.736
+Speed: 0.6ms preprocess, 3.1ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_640_adamw_test-5
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3257.3±1618.5 MB/s, size: 258.9 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 144.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 16.7it/s 3.4s0.1s
+                   all        447       1201      0.932      0.889      0.942      0.724
+Speed: 0.7ms preprocess, 2.9ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_640_adamw_small-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2506.4±581.3 MB/s, size: 164.9 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 1.3Kit/s 0.1s<0.1s
+val: New cache created: /kaggle/working/project/data/eval-partitions/small32/labels.cache
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 14.1it/s 1.4s0.1s
+                   all        154        341      0.942      0.839      0.908      0.644
+Speed: 0.8ms preprocess, 3.4ms inference, 0.0ms loss, 0.9ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_640_adamw_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2673.8±941.1 MB/s, size: 142.5 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 17.5it/s 3.4s0.1s
+                   all        477       1289      0.719      0.526      0.648       0.48
+Speed: 0.6ms preprocess, 3.0ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_640_adamw_ood-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3662.8±1097.7 MB/s, size: 234.3 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 9.9it/s 6.1s<0.2s
+                   all        477       1289      0.915       0.92      0.959      0.762
+Speed: 1.4ms preprocess, 7.5ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_1024_adamw_test-4
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2660.9±750.8 MB/s, size: 157.2 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 9.9it/s 5.7s<0.2s
+                   all        447       1201       0.92      0.911      0.951      0.752
+Speed: 1.3ms preprocess, 7.6ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_1024_adamw_small-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2940.2±938.9 MB/s, size: 158.1 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 53.8Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 9.0it/s 2.2s<0.2s
+                   all        154        341      0.925      0.869      0.923      0.681
+Speed: 1.5ms preprocess, 7.7ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_1024_adamw_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,145,100 parameters, 0 gradients, 8.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2920.1±848.7 MB/s, size: 149.7 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 10.2it/s 5.9s0.2s
+                   all        477       1289      0.605      0.473      0.503      0.364
+Speed: 1.3ms preprocess, 7.7ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/baseline_yolov8n_1024_adamw_ood-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3495.4±957.1 MB/s, size: 248.4 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.0it/s 9.9s0.2s
+                   all        477       1289      0.915      0.874      0.942      0.743
+Speed: 1.2ms preprocess, 15.9ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed0-2_test-4
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3296.9±384.0 MB/s, size: 198.4 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.0it/s 9.3s0.2s
+                   all        447       1201      0.917      0.865      0.933      0.734
+Speed: 1.3ms preprocess, 15.6ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed0-2_small-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2053.6±1009.2 MB/s, size: 140.1 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 49.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 5.9it/s 3.4s0.2s
+                   all        154        341      0.899      0.834       0.91      0.664
+Speed: 1.5ms preprocess, 15.5ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed0-2_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2704.8±676.0 MB/s, size: 96.5 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 142.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.551      0.314       0.34      0.256
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed0-2_ood-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3292.7±1198.9 MB/s, size: 275.6 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.6s0.2s
+                   all        477       1289      0.911      0.856      0.954      0.741
+Speed: 1.3ms preprocess, 15.2ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed1_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2591.3±506.8 MB/s, size: 138.5 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 133.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.0s0.2s
+                   all        447       1201      0.909      0.849      0.945      0.732
+Speed: 1.3ms preprocess, 15.1ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed1_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3151.5±743.4 MB/s, size: 147.6 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 53.8Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 5.9it/s 3.4s0.2s
+                   all        154        341      0.874      0.847      0.917      0.659
+Speed: 1.6ms preprocess, 15.2ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed1_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2800.1±992.5 MB/s, size: 136.1 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.599      0.338      0.399      0.294
+Speed: 1.3ms preprocess, 15.2ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed1_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3505.9±457.9 MB/s, size: 146.1 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 181.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.6s0.2s
+                   all        477       1289      0.892      0.849      0.943      0.748
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed2_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3477.5±876.7 MB/s, size: 187.0 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.1s0.2s
+                   all        447       1201      0.882      0.858      0.935      0.742
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed2_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3385.8±1502.8 MB/s, size: 240.3 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 58.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.4s0.2s
+                   all        154        341      0.952       0.78      0.911       0.67
+Speed: 1.4ms preprocess, 15.5ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed2_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2908.7±1134.0 MB/s, size: 134.9 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.462      0.282      0.319      0.238
+Speed: 1.2ms preprocess, 15.5ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_1024_seed2_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3688.8±882.9 MB/s, size: 221.4 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.7s0.2s
+                   all        477       1289      0.866       0.93      0.964       0.75
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed0_test-4
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2841.5±754.1 MB/s, size: 178.5 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 170.4Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.1it/s 9.2s0.2s
+                   all        447       1201      0.873      0.922      0.955      0.741
+Speed: 1.4ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed0_small-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2706.1±1089.1 MB/s, size: 153.8 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 49.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.3s0.2s
+                   all        154        341      0.852      0.914      0.928      0.668
+Speed: 1.4ms preprocess, 15.5ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed0_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2893.2±1209.1 MB/s, size: 139.0 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 181.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.566      0.354      0.354      0.262
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed0_ood-3
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3725.7±910.3 MB/s, size: 216.3 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 181.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.6s0.2s
+                   all        477       1289      0.926      0.865       0.94      0.748
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed1_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3717.1±728.0 MB/s, size: 235.2 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.1s0.2s
+                   all        447       1201      0.932      0.848      0.933      0.739
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed1_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3690.1±761.7 MB/s, size: 163.4 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 53.8Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.3s0.2s
+                   all        154        341      0.956      0.812      0.918      0.675
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed1_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3313.6±934.9 MB/s, size: 173.2 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.736      0.316      0.414      0.305
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed1_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3646.9±617.7 MB/s, size: 220.9 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.6s0.2s
+                   all        477       1289      0.855      0.922      0.951      0.756
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed2_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3418.8±1174.8 MB/s, size: 196.0 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.0s0.2s
+                   all        447       1201      0.861      0.918      0.941      0.748
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed2_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2555.4±820.6 MB/s, size: 159.3 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 49.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 5.9it/s 3.4s0.2s
+                   all        154        341      0.847      0.906       0.92      0.683
+Speed: 1.5ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed2_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2792.5±1521.6 MB/s, size: 171.2 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 18.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289      0.663      0.291       0.36       0.27
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_blur_1024_seed2_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3163.4±583.9 MB/s, size: 214.5 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.7s0.2s
+                   all        477       1289      0.888      0.885      0.941      0.748
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed0_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3546.2±1576.0 MB/s, size: 262.8 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 170.4Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.1it/s 9.1s0.2s
+                   all        447       1201      0.891      0.878      0.929      0.736
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed0_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2546.2±632.5 MB/s, size: 149.0 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 58.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.3s0.2s
+                   all        154        341      0.904      0.844      0.929      0.685
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed0_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2787.4±1108.2 MB/s, size: 185.9 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.5s0.2s
+                   all        477       1289       0.64      0.379      0.431      0.322
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed0_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3421.5±1248.0 MB/s, size: 230.6 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 153.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.6s0.2s
+                   all        477       1289      0.908      0.852      0.943       0.75
+Speed: 1.2ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed1_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2462.5±1272.8 MB/s, size: 201.3 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 144.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.0s0.2s
+                   all        447       1201      0.911      0.844      0.935      0.742
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed1_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2474.9±999.5 MB/s, size: 151.4 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 58.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.3s0.2s
+                   all        154        341      0.793      0.897       0.91      0.664
+Speed: 1.5ms preprocess, 15.4ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed1_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2561.3±829.3 MB/s, size: 96.1 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.6s0.2s
+                   all        477       1289      0.633      0.355      0.402      0.305
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed1_ood
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3526.1±816.3 MB/s, size: 280.0 KB)
+val: Scanning /kaggle/working/project/data/processed-data/test/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 166.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.2it/s 9.7s0.2s
+                   all        477       1289      0.926      0.876      0.951       0.75
+Speed: 1.2ms preprocess, 15.4ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed2_test-2
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2642.2±683.1 MB/s, size: 205.7 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small/labels.cache... 447 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 447/447 156.2Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 56/56 6.2it/s 9.1s0.2s
+                   all        447       1201      0.926      0.867      0.943      0.742
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed2_small
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2507.6±834.3 MB/s, size: 140.8 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/small32/labels.cache... 154 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 154/154 58.7Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 20/20 6.0it/s 3.4s0.2s
+                   all        154        341      0.939      0.831      0.922      0.675
+Speed: 1.3ms preprocess, 15.4ms inference, 0.0ms loss, 0.8ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed2_small32
+Ultralytics 8.4.244 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLOv8n-p2 summary (fused): 90 layers, 3,079,104 parameters, 0 gradients, 13.9 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2985.6±443.9 MB/s, size: 150.9 KB)
+val: Scanning /kaggle/working/project/data/eval-partitions/ood/labels.cache... 477 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 477/477 181.9Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 60/60 6.3it/s 9.6s0.2s
+                   all        477       1289      0.502       0.34      0.403       0.29
+Speed: 1.3ms preprocess, 15.3ms inference, 0.0ms loss, 0.7ms postprocess per image
+Results saved to /kaggle/working/project/runs/eval/yolov8n_p2_wiou_v3_1024_seed2_ood
+              exp     set  imgsz  precision  recall  mAP50  mAP50-95
+ Exp1_baseline640    test    640     0.9265  0.8994 0.9522    0.7358
+ Exp1_baseline640   small    640     0.9317  0.8893 0.9416    0.7237
+ Exp1_baseline640 small32    640     0.9421  0.8394 0.9083    0.6439
+ Exp1_baseline640     ood    640     0.7189  0.5263 0.6478    0.4796
+Exp2_baseline1024    test   1024     0.9149  0.9199 0.9586    0.7621
+Exp2_baseline1024   small   1024     0.9204  0.9105 0.9507    0.7524
+Exp2_baseline1024 small32   1024     0.9253  0.8688 0.9231    0.6814
+Exp2_baseline1024     ood   1024     0.6052  0.4732 0.5034    0.3641
+    Exp3_p2_seed0    test   1024     0.9146  0.8738 0.9420    0.7428
+    Exp3_p2_seed0   small   1024     0.9171  0.8647 0.9331    0.7337
+    Exp3_p2_seed0 small32   1024     0.8989  0.8339 0.9096    0.6641
+    Exp3_p2_seed0     ood   1024     0.5513  0.3138 0.3400    0.2556
+    Exp3_p2_seed1    test   1024     0.9108  0.8560 0.9539    0.7411
+    Exp3_p2_seed1   small   1024     0.9091  0.8488 0.9452    0.7315
+    Exp3_p2_seed1 small32   1024     0.8741  0.8467 0.9169    0.6588
+    Exp3_p2_seed1     ood   1024     0.5994  0.3380 0.3986    0.2941
+    Exp3_p2_seed2    test   1024     0.8920  0.8487 0.9427    0.7484
+    Exp3_p2_seed2   small   1024     0.8816  0.8583 0.9351    0.7422
+    Exp3_p2_seed2 small32   1024     0.9517  0.7795 0.9108    0.6699
+    Exp3_p2_seed2     ood   1024     0.4618  0.2823 0.3194    0.2377
+  Exp4_blur_seed0    test   1024     0.8656  0.9302 0.9637    0.7497
+  Exp4_blur_seed0   small   1024     0.8735  0.9222 0.9552    0.7406
+  Exp4_blur_seed0 small32   1024     0.8518  0.9145 0.9284    0.6677
+  Exp4_blur_seed0     ood   1024     0.5662  0.3544 0.3538    0.2624
+  Exp4_blur_seed1    test   1024     0.9255  0.8646 0.9404    0.7477
+  Exp4_blur_seed1   small   1024     0.9321  0.8481 0.9325    0.7395
+  Exp4_blur_seed1 small32   1024     0.9562  0.8115 0.9181    0.6751
+  Exp4_blur_seed1     ood   1024     0.7362  0.3156 0.4141    0.3054
+  Exp4_blur_seed2    test   1024     0.8553  0.9218 0.9508    0.7558
+  Exp4_blur_seed2   small   1024     0.8606  0.9175 0.9406    0.7479
+  Exp4_blur_seed2 small32   1024     0.8472  0.9064 0.9199    0.6833
+  Exp4_blur_seed2     ood   1024     0.6631  0.2906 0.3601    0.2702
+  Exp5_wiou_seed0    test   1024     0.8884  0.8848 0.9412    0.7479
+  Exp5_wiou_seed0   small   1024     0.8911  0.8779 0.9288    0.7355
+  Exp5_wiou_seed0 small32   1024     0.9042  0.8444 0.9286    0.6849
+  Exp5_wiou_seed0     ood   1024     0.6397  0.3787 0.4308    0.3218
+  Exp5_wiou_seed1    test   1024     0.9078  0.8520 0.9428    0.7499
+  Exp5_wiou_seed1   small   1024     0.9106  0.8439 0.9353    0.7423
+  Exp5_wiou_seed1 small32   1024     0.7926  0.8973 0.9095    0.6644
+  Exp5_wiou_seed1     ood   1024     0.6334  0.3547 0.4023    0.3048
+  Exp5_wiou_seed2    test   1024     0.9256  0.8755 0.9512    0.7498
+  Exp5_wiou_seed2   small   1024     0.9257  0.8672 0.9425    0.7416
+  Exp5_wiou_seed2 small32   1024     0.9392  0.8313 0.9218    0.6753
+  Exp5_wiou_seed2     ood   1024     0.5020  0.3396 0.4029    0.2896
