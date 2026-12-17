@@ -8,7 +8,7 @@ streamlit run app/main.py
 
 Checkpoints loaded by the app, including the default model and uploaded `.pt` files, are archived under `app/model_checkpoints/`. Files use their full SHA-256 digest as the filename, so identical checkpoints are stored once. The checkpoint files are ignored by Git.
 
-The app's image, video, and camera inference results are displayed in tables with centered cell content. For repeated runs, the current result table appears above the previous result table.
+The app's image and video inference results are displayed in tables with centered cell content. For repeated runs, the current result table appears above the previous result table.
 
 ## Default model on Streamlit Community Cloud
 
@@ -18,11 +18,14 @@ large `.pt` file does not need to be committed to the repository's normal Git hi
 ### Publish the checkpoint
 
 1. Locate the trained file:
-   `runs/detect/baseline_yolov8n/weights/best.pt`.
+   `runs/detect/baseline_yolov8n_640_adamw/weights/best.pt` (baseline 640) or
+   `runs/detect/baseline_yolov8n_1024_adamw/weights/best.pt` (baseline 1024) or
+   `runs/detect/yolov8n_p2_1024_seed0/weights/best.pt` (P2).
 2. Open the repository's **Releases** page and create a release with the exact tag
    `model-v1.0.0`.
 3. Attach the checkpoint with the exact asset filename:
-   `yolov8n-vietnamese-traffic-signs-640-best.pt`.
+   `yolov8n-vietnamese-traffic-signs-640-best.pt` (for baseline 640) or
+   `yolov8n-vietnamese-traffic-signs-1024-best.pt` (for baseline 1024/P2).
 4. Publish the release (it must not remain a draft).
 
 The loader reads the asset's `browser_download_url`, `size`, and `digest`

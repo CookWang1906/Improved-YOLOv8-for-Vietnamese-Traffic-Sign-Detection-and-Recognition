@@ -4,7 +4,6 @@ import sys
 import hashlib
 import io
 import tempfile
-import threading
 import uuid
 from pathlib import Path
 
@@ -12,11 +11,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-import av
 import cv2
 import numpy as np
 import streamlit as st
-from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 import torch
 from PIL import Image
 
@@ -43,37 +40,9 @@ from app.components.ui import (
     render_video_uploader,
 )
 
-DEFAULT_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "baseline_yolov8n" / "weights" / "best.pt"
+DEFAULT_WEIGHTS = PROJECT_ROOT / "runs" / "detect" / "baseline_yolov8n_640_adamw" / "weights" / "best.pt"
 
-MODES = ["Images (batch)", "Video file", "Take picture", "Camera Realtime"]
-
-
-class TrafficSignVideoProcessor(VideoProcessorBase):
-    """Run YOLO inference on each incoming WebRTC camera frame."""
-
-    def __init__(self, engine):
-        self.engine = engine
-        self.lock = threading.Lock()
-
-    def recv(self, frame: av.VideoFrame) -> av.VideoFrame:
-        image = frame.to_ndarray(format="rgb24")
-        with self.lock:
-            annotated, result, _ = self.engine.process_video_frame(
-                cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-            )
-        annotated_frame = np.asarray(annotated).copy()
-        if not self.engine.has_detection(result):
-            cv2.putText(
-                annotated_frame,
-                "WARNING: NO TRAFFIC SIGN IDENTIFIED (MIN CONFIDENCE 5%)",
-                (16, 32),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.55,
-                (255, 80, 40),
-                2,
-                cv2.LINE_AA,
-            )
-        return av.VideoFrame.from_ndarray(annotated_frame, format="rgb24")
+MODES = ["Images (batch)", "Video file"]
 
 
 def get_model_manager(default_weights: Path) -> ModelManager:
@@ -89,8 +58,10 @@ def get_model_manager(default_weights: Path) -> ModelManager:
         st.session_state[manager_key] = manager
     return manager
 
+
 def get_session_video_path(suffix: str) -> Path:
     """Return a per-session temporary video path to prevent cross-user collisions."""
+    import uuid
     session_id = st.session_state.setdefault("_video_temp_id", uuid.uuid4().hex)
     temp_dir = Path(tempfile.gettempdir())
     path = temp_dir / f"vn_traffic_video_{session_id}{suffix}"
@@ -127,7 +98,7 @@ def main():
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>Mô hình YOLO hỗ trợ nhận dạng biển báo giao thông qua hình ảnh, video và camera thời gian thực</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-header"><h1>🚦 Vietnamese Traffic Sign Detection</h1><p>Mô hình YOLO hỗ trợ nhận dạng biển báo giao thông qua hình ảnh và video</p></div>', unsafe_allow_html=True)
 
     # Initialize state
     AppState.init()
@@ -186,7 +157,7 @@ def main():
             st.info("Upload a valid `.pt` checkpoint in the sidebar to continue.")
         else:
             st.info(
-                "No baseline checkpoint was found. Add `runs/detect/baseline_yolov8n/weights/best.pt` "
+                "No baseline checkpoint was found. Add `runs/detect/baseline_yolov8n_640_adamw/weights/best.pt` "
                 "or upload a `.pt` checkpoint."
             )
         st.stop()
@@ -251,134 +222,6 @@ def main():
 
         # Display image grid
         render_image_grid(AppState.get_processed_images())
-
-    # ────────── MODE: TAKE PICTURE ──────────
-    elif mode == "Take picture":
-        st.info("Ứng dụng cần quyền truy cập camera để có thể chụp ảnh.")
-        allowed = st.checkbox(
-            "Đồng ý cho phép ứng dụng truy cập camera",
-            key="camera_permission",
-        )
-        if allowed:
-            if st.session_state.get("camera_capture_active", True):
-                capture_key = "camera_capture_" + str(st.session_state.get("camera_capture_version", 0))
-                captured = st.camera_input("Chụp ảnh", key=capture_key)
-            else:
-                captured = None
-                st.caption("Camera đã tắt sau khi phân tích.")
-                if st.button("📷 Chụp thêm ảnh", key="camera_capture_again"):
-                    st.session_state["camera_capture_active"] = True
-                    st.session_state["camera_capture_version"] += 1
-                    st.rerun()
-
-            if captured is not None:
-                image_bytes = captured.getvalue()
-                digest = hashlib.sha256(image_bytes).hexdigest()
-                known = {item["digest"] for item in st.session_state["camera_images"]}
-                if digest not in known:
-                    st.session_state["camera_images"].append({
-                        "digest": digest,
-                        "bytes": image_bytes,
-                        "name": "camera_" + str(len(st.session_state["camera_images"]) + 1) + ".jpg",
-                    })
-                    st.session_state["camera_capture_version"] += 1
-                    st.rerun()
-
-            camera_images = st.session_state["camera_images"]
-            if camera_images:
-                st.caption("Đã chụp " + str(len(camera_images)) + " ảnh")
-                preview_cols = st.columns(min(3, len(camera_images)))
-                for idx, item in enumerate(camera_images):
-                    with preview_cols[idx % len(preview_cols)]:
-                        st.image(item["bytes"], caption=item["name"], width="stretch")
-
-            run_col, delete_col = st.columns([7, 3])
-            with run_col:
-                run_camera = st.button(
-                    "🔍 Chạy phân tích",
-                    type="primary",
-                    width="stretch",
-                    disabled=not camera_images,
-                    key="run_camera_detection",
-                )
-            with delete_col:
-                delete_camera = st.button(
-                    "🗑️ Loại bỏ các ảnh hiện tại",
-                    width="stretch",
-                    disabled=not camera_images,
-                    key="delete_camera_photos",
-                )
-
-            if delete_camera:
-                st.session_state["camera_images"] = []
-                st.session_state["camera_capture_version"] += 1
-                AppState.set_all_rows([])
-                AppState.set_processed_images([])
-                st.rerun()
-
-            if run_camera and camera_images:
-                AppState.shift_results()
-                AppState.set_processed_images([])
-                progress = st.progress(0, text="Đang phân tích ảnh...")
-                total = len(camera_images)
-                rows = []
-                for idx, item in enumerate(camera_images, start=1):
-                    image = Image.open(io.BytesIO(item["bytes"])).convert("RGB")
-                    result, elapsed = engine.run_inference(image)
-                    annotated = engine.draw_boxes(image, result)
-                    rows.extend(engine.build_result_rows(
-                        result, idx, item["name"], elapsed * 1000
-                    ))
-                    processed = AppState.get_processed_images()
-                    processed.append({
-                        "idx": idx,
-                        "name": item["name"],
-                        "original": image,
-                        "annotated": annotated,
-                        "unidentified": not engine.has_detection(result),
-                    })
-                    AppState.set_processed_images(processed)
-                    progress.progress(idx / total, text="Đang phân tích ảnh " + str(idx) + "/" + str(total) + "...")
-                AppState.set_all_rows(rows)
-                progress.empty()
-                st.session_state["camera_capture_active"] = False
-                render_success("Đã phân tích xong " + str(total) + " ảnh từ camera.")
-                st.rerun()
-
-        else:
-            st.warning("Camera chưa được bật. Vui lòng hãy cấp quyền cho ứng dụng sử dụng camera.")
-
-        render_image_grid(AppState.get_processed_images())
-
-    # ────────── MODE: REALTIME CAMERA ──────────
-    elif mode == "Camera Realtime":
-        st.info("Ứng dụng cần quyền truy cập camera để có thể phân tích theo thời gian thực.")
-        allowed = st.checkbox(
-            "Đồng ý cho phép ứng dụng truy cập camera",
-            key="realtime_camera_permission",
-        )
-        if allowed:
-            camera_facing = st.radio(
-                "Chọn hướng camera",
-                ["Camera trước", "Camera sau"],
-                horizontal=True,
-                key="realtime_camera_facing",
-            )
-            facing_mode = "user" if camera_facing == "Camera trước" else "environment"
-            webrtc_streamer(
-                key=f"traffic-sign-realtime-{facing_mode}-{device}-{imgsz}-{conf:.2f}",
-                video_processor_factory=lambda: TrafficSignVideoProcessor(engine),
-                media_stream_constraints={
-                    "video": {"facingMode": {"ideal": facing_mode}},
-                    "audio": False,
-                },
-                async_processing=True,
-                rtc_configuration={
-                    "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
-                },
-            )
-        else:
-            st.warning("Camera đang tắt. Vui lòng bật quyền truy cập để có thể bắt đầu nhận diện thời gian thực.")
 
     # ────────── MODE: VIDEO ──────────
     elif mode == "Video file":
