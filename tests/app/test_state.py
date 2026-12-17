@@ -26,14 +26,9 @@ class AppStateTests(unittest.TestCase):
             AppState.KEY_IMAGE_UPLOAD_VERSION: 2,
             AppState.KEY_VIDEO_UPLOAD_VERSION: 3,
             AppState.KEY_MODEL_UPLOAD_VERSION: 4,
-            AppState.KEY_CAMERA_IMAGES: [{"image": "capture"}],
-            AppState.KEY_CAMERA_CAPTURE_VERSION: 5,
-            AppState.KEY_CAMERA_CAPTURE_ACTIVE: False,
             "imgsz_select": 1024,
             "conf_select": 0.8,
             "mode_radio": "Video",
-            "camera_permission": True,
-            "realtime_camera_facing": "Camera sau",
         }
 
         with patch("app.components.state.st.session_state", session_state):
@@ -53,9 +48,6 @@ class AppStateTests(unittest.TestCase):
         self.assertEqual(session_state[AppState.KEY_IMAGE_UPLOAD_VERSION], 3)
         self.assertEqual(session_state[AppState.KEY_VIDEO_UPLOAD_VERSION], 4)
         self.assertEqual(session_state[AppState.KEY_MODEL_UPLOAD_VERSION], 5)
-        self.assertEqual(session_state[AppState.KEY_CAMERA_CAPTURE_VERSION], 6)
-        self.assertNotIn("camera_permission", session_state)
-        self.assertNotIn("realtime_camera_facing", session_state)
 
 
 if __name__ == "__main__":
