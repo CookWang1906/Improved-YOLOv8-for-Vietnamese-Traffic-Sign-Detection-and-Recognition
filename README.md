@@ -1,54 +1,100 @@
 # Nghiên cứu và cải tiến YOLOv8 trong phát hiện và nhận diện biển báo giao thông Việt Nam
 
-Đồ án nghiên cứu YOLOv8n cho 52 lớp biển báo giao thông Việt Nam. Repository hiện có pipeline chuẩn bị dữ liệu, các run baseline và YOLOv8n-P2, mã ablation, một ứng dụng Streamlit và kết quả đánh giá ban đầu.
+Đồ án nghiên cứu YOLOv8n cho 52 lớp biển báo giao thông Việt Nam. Repository có pipeline chuẩn bị dữ liệu, các run baseline và YOLOv8n-P2 (có ablation Blur và Wise-IoU v3), mã đánh giá trên test/small32/OOD, một ứng dụng Streamlit và kết quả thực nghiệm hoàn chỉnh.
 
 - Sinh viên thực hiện: Trần Quốc Hoàng - 3123580015
 - Năm thực hiện: 2026-2027
-- Môi trường kiểm chứng: Windows, Python 3.12.7
-- Thư viện chính: PyTorch CPU/CUDA, Ultralytics, OpenCV, Streamlit
+- Môi trường huấn luyện: Kaggle, GPU Tesla T4 (2 GPU cho P2 batch 16, 1 GPU cho baseline)
+- Phiên bản: Python 3.13.16, PyTorch 2.11.0+cu130, Ultralytics 8.4.244
 
 ## Trạng thái triển khai
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Dữ liệu | EDA và pipeline train/val/test; thống kê dự án ghi nhận 3.216 ảnh, 52 lớp, 8.334 đối tượng |
-| Baseline YOLOv8n | Đã huấn luyện 640 và 1024; đã có checkpoint và đánh giá test |
-| YOLOv8n-P2, `imgsz=1024` | Đã huấn luyện batch 8 trên GPU 0 và batch 16 trên GPU 0,1; đã có checkpoint và log test |
-| Blur và Wise-IoU v3 | Có mã và kiểm thử thành phần; chưa có các run ablation được đánh giá |
-| Streamlit | Có xử lý ảnh, video, chụp ảnh và camera thời gian thực; cần nghiệm thu với checkpoint P2 dự định demo |
+| Dữ liệu | EDA và pipeline train/val/test; 3.182 ảnh sau tiền xử lý (train 2.228, val 477, test 477), 52 lớp, split theo nhóm gần trùng (pHash Hamming ≤ 4) |
+| Baseline YOLOv8n | Đã huấn luyện 640 và 1024 (seed 0); có checkpoint và đánh giá test |
+| YOLOv8n-P2 | Đã huấn luyện 1024, 3 seed (0,1,2); có checkpoint và log test |
+| P2 + Gaussian Blur | Đã huấn luyện 1024, 3 seed; có checkpoint và log test |
+| P2 + Wise-IoU v3 | Đã huấn luyện 1024, 3 seed; có checkpoint và log test |
+| Streamlit | Xử lý ảnh, video, chụp ảnh và camera thời gian thực; demo được với checkpoint P2 |
 | Kiểm thử | 49 kiểm thử trong bốn thư mục test pass; `compileall` pass |
-| Việc còn lại chính | Chọn checkpoint bằng validation, benchmark latency trên thiết bị triển khai, hoàn tất ablation/OOD và báo cáo |
 
-### Kết quả test hiện có
+## Kết quả thực nghiệm chính
 
-Các log dưới đây đánh giá cùng tập test gồm **477 ảnh, 1.289 đối tượng**:
+### Bảng tổng hợp (mAP50-95 trên test, small32, OOD; trung bình ± độ lệch chuẩn theo seed)
 
-| Mô hình | Cấu hình huấn luyện | Precision | Recall | mAP@50 | mAP@50-95 |
-|---|---|---:|---:|---:|---:|
-| YOLOv8n baseline | 640 | 0.8794 | 0.9025 | 0.9495 | 0.7354 |
-| YOLOv8n baseline | 1024 | **0.9471** | **0.9093** | **0.9654** | 0.7586 |
-| YOLOv8n-P2 | 1024, batch 8, GPU 0 | 0.9323 | 0.8851 | 0.9609 | 0.7633 |
-| YOLOv8n-P2 | 1024, batch 16, GPU 0,1 | 0.9188 | 0.9019 | 0.9583 | **0.7700** |
+| Mô hình | Số seed | Test | small32 | OOD | Recall small32 | ms/ảnh (suy luận) | Tham số | GFLOPs |
+|---|---|---|---|---|---|---|---|---|
+| Baseline 640 | 1 | 0,736 | 0,644 | 0,480 | 0,839 | ≈3 | 3.145.100 | 8,7 |
+| Baseline 1024 | 1 | **0,762** | **0,681** | 0,364 | **0,869** | ≈7,5 | 3.145.100 | 8,7 |
+| P2 1024 (Exp 3) | 3 | 0,744 ± 0,004 | 0,664 ± 0,006 | 0,263 ± 0,029 | 0,820 | ≈15,4 | 3.079.104 | 13,9 |
+| P2 + blur (Exp 4) | 3 | 0,751 ± 0,004 | 0,675 ± 0,008 | 0,279 ± 0,023 | 0,878 | ≈15,4 | 3.079.104 | 13,9 |
+| P2 + Wise-IoU (Exp 5) | 3 | 0,749 ± 0,001 | 0,675 ± 0,010 | 0,305 ± 0,016 | 0,858 | ≈15,2 | 3.079.104 | 13,9 |
 
-Trong hai run P2, batch 16 có mAP@50-95 cao hơn 0.0067, nhưng đây mới là một run cho mỗi cấu hình và cả batch lẫn số GPU đều khác nhau. Không thể kết luận batch 16 luôn tốt hơn từ kết quả này. Dùng validation để chọn mô hình; xem test hiện tại là kết quả đã khảo sát, không tiếp tục tinh chỉnh theo test.
+### Kết quả chi tiết theo từng seed
 
-Trong `results.csv` của hai run P2, mAP@50-95 validation cao nhất lần lượt là 0.73791 (batch 8, epoch 49) và 0.74521 (batch 16, epoch 50). Dùng kết quả validation và hiệu năng theo lớp để chọn ứng viên; xác nhận checkpoint `best.pt` trước khi demo.
+| Exp | Seed | Test mAP50-95 | Test mAP50 | Test P | Test R | small32 mAP50-95 | small32 R | OOD mAP50-95 | OOD mAP50 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 Baseline 640 | 0 | 0,7358 | 0,9522 | 0,9265 | 0,8994 | 0,6439 | 0,8394 | 0,4796 | 0,6478 |
+| 2 Baseline 1024 | 0 | 0,7621 | 0,9586 | 0,9149 | 0,9199 | 0,6814 | 0,8688 | 0,3641 | 0,5034 |
+| 3 P2 | 0 | 0,7428 | 0,9420 | 0,9146 | 0,8738 | 0,6641 | 0,8339 | 0,2556 | 0,3400 |
+| 3 P2 | 1 | 0,7411 | 0,9539 | 0,9108 | 0,8560 | 0,6588 | 0,8467 | 0,2941 | 0,3986 |
+| 3 P2 | 2 | 0,7484 | 0,9427 | 0,8920 | 0,8487 | 0,6699 | 0,7795 | 0,2377 | 0,3194 |
+| 4 P2+blur | 0 | 0,7497 | 0,9637 | 0,8656 | 0,9302 | 0,6677 | 0,9145 | 0,2624 | 0,3538 |
+| 4 P2+blur | 1 | 0,7477 | 0,9404 | 0,9255 | 0,8646 | 0,6751 | 0,8115 | 0,3054 | 0,4141 |
+| 4 P2+blur | 2 | 0,7558 | 0,9508 | 0,8553 | 0,9218 | 0,6833 | 0,9064 | 0,2702 | 0,3601 |
+| 5 P2+WIoU | 0 | 0,7479 | 0,9412 | 0,8884 | 0,8848 | 0,6849 | 0,8444 | 0,3218 | 0,4308 |
+| 5 P2+WIoU | 1 | 0,7499 | 0,9428 | 0,9078 | 0,8520 | 0,6644 | 0,8973 | 0,3048 | 0,4023 |
+| 5 P2+WIoU | 2 | 0,7498 | 0,9512 | 0,9256 | 0,8755 | 0,6753 | 0,8313 | 0,2896 | 0,4029 |
 
-- Chi tiết baseline: [so sánh YOLOv8n 640/1024](docs/model-comparison-yolov8n.md)
-- Giải thích metric và latency cho ứng dụng: [chọn metric đánh giá](docs/model-metric-selection.md)
-- Log P2: [batch 8](results/logs/eval_yolov8n_p2_batch8_1_log.txt), [batch 16](results/logs/eval_yolov8n_p2_batch16_2_log.txt)
+### Validation (chọn checkpoint)
+
+| Mô hình | Best epoch | Val mAP50-95 |
+|---|---|---|
+| Baseline 640 | 50 | 0,726 |
+| Baseline 1024 | 50 | 0,754 |
+| P2 (3 seed) | 46, 48, 50 | 0,742 / 0,731 / 0,727 (trung bình 0,733 ± 0,008) |
+| P2 + blur (3 seed) | 50, 50, 48 | trung bình 0,743 ± 0,005 |
+| P2 + Wise-IoU (3 seed) | 50, 49, 48 | trung bình 0,741 ± 0,012 |
+
+### Thông số độ phức tạp
+- Baseline (cả 640 và 1024): 3.145.100 tham số, 8,7 GFLOPs.
+- P2: 3.079.104 tham số, 13,9 GFLOPs.
+- P2 có ít tham số hơn khoảng 2% nhưng nhiều FLOPs hơn khoảng 60%.
+
+---
+
+## Trả lời các câu hỏi nghiên cứu
+
+### RQ1: Thêm tầng P2 có cải thiện phát hiện vật thể nhỏ không?
+**Kết luận:** Không có bằng chứng P2 cải thiện vật thể nhỏ ở cùng độ phân giải 1024.
+- Baseline 1024: mAP50-95 = 0,681; recall = 0,869.
+- P2 (3 seed): mAP50-95 = 0,664 ± 0,006; recall = 0,820.
+- P2 thấp hơn khoảng 0,017 mAP50-95 và 0,05 recall. Chênh lệch lớn hơn độ lệch chuẩn của P2 (0,006) khoảng 2–3 lần, nhưng baseline chỉ có một seed nên chưa khẳng định chắc chắn.
+
+### RQ2: Blur augmentation có giúp mô hình chịu được ảnh mờ OOD không?
+**Kết luận:** Có xu hướng nhỏ theo hướng có lợi, nhưng chưa đủ bằng chứng thống kê với 3 seed.
+- P2: test 0,744 → OOD 0,263 (giảm 65%).
+- P2 + blur: test 0,751 → OOD 0,279 (giảm 63%).
+- Chênh lệch trên OOD: blur cao hơn 0,017, độ lệch chuẩn khoảng 0,02–0,03.
+
+### RQ3: Đánh đổi giữa độ chính xác và chi phí tính toán
+**Kết luận:** Trong các cấu hình đã đo, baseline YOLOv8n ở 1024 chiếm ưu thế so với P2 và các biến thể P2 ở cả độ chính xác và tốc độ. P2 không đem lại lợi ích đủ để bù chi phí tăng gấp đôi latency. Baseline 640 là điểm nhanh nhất.
+
+---
 
 ## Cấu trúc thư mục
 
 ```text
 .
 ├── app/                 # Streamlit app và inference components
-├── configs/             # Cấu hình dataset YOLO
+├── configs/             # Cấu hình dataset YOLO (dataset.yaml, dataset_small32_test.yaml, dataset_ood_test.yaml, yolov8n-p2.yaml)
 ├── data/
 │   ├── raw-data/        # Dataset gốc
-│   └── processed-data/  # train/val/test đã chuẩn hóa
+│   ├── processed-data/  # train/val/test đã chuẩn hóa
+│   └── eval-partitions/ # small32, small, OOD (tạo bởi make_test_partitions.py)
 ├── docs/                # Tài liệu nghiên cứu và báo cáo
-├── exps/                # Dự trữ thí nghiệm
+├── exps/                # Ma trận thí nghiệm
 ├── notebooks/           # EDA và data preparation
 ├── results/
 │   ├── eda/             # Kết quả kiểm tra và thống kê dữ liệu
@@ -56,9 +102,10 @@ Trong `results.csv` của hai run P2, mAP@50-95 validation cao nhất lần lư�
 │   └── figures/tables/  # Biểu đồ và bảng kết quả
 ├── runs/
 │   ├── detect/          # Trọng số và output huấn luyện
-│   └── eval/            # Output đánh giá trên test
+│   └── eval/            # Output đánh giá trên test/small32/OOD
 ├── src/
 │   ├── data_preparation.py
+│   ├── evaluation/      # Mã đánh giá (make_test_partitions.py, eval_models.py, eval_images.py)
 │   └── training/        # Train/eval baseline và YOLOv8n-P2
 └── tests/               # Tests cho app, data, model và training
 ```
@@ -72,14 +119,13 @@ python -m pip install -r requirements.txt
 python versions.py
 ```
 
-Môi trường `.venv` đã kiểm chứng trên Windows dùng Python 3.12.7, PyTorch 2.14.0+cpu và Ultralytics 8.4.183. `requirements.txt` cài PyTorch CPU; để huấn luyện hoặc benchmark bằng CUDA, cần dùng wheel PyTorch phù hợp với CUDA/driver của môi trường. Các run Kaggle được ghi bằng Python 3.13, PyTorch CUDA và Ultralytics 8.4.230, nên hãy lưu phiên bản môi trường khi tái lập kết quả.
+Môi trường `.venv` đã kiểm chứng trên Windows dùng Python 3.12.7, PyTorch 2.14.0+cpu và Ultralytics 8.4.183. `requirements.txt` cài PyTorch CPU; để huấn luyện hoặc benchmark bằng CUDA, cần dùng wheel PyTorch phù hợp với CUDA/driver của môi trường. Các run Kaggle được ghi bằng Python 3.13, PyTorch CUDA và Ultralytics 8.4.244.
 
 Tải dataset từ Kaggle, giải nén vào `data/raw-data/` với cấu trúc `images/`, `labels/`, `classes.txt`. Cấu hình đã xử lý nằm ở `data/processed-data/` và được tham chiếu từ [configs/dataset.yaml](configs/dataset.yaml).
 
 ## Chuẩn bị dữ liệu
 
-Các notebook sau mô tả quy trình EDA và tiền xử lý:
-
+Các notebook mô tả quy trình EDA và tiền xử lý:
 - `notebooks/01_eda_check.ipynb`
 - `notebooks/01_eda_statistics.ipynb`
 - `notebooks/02_data_preparation.ipynb`
@@ -88,6 +134,12 @@ Mã tiền xử lý trong `src/data_preparation.py` hỗ trợ kiểm tra EDA, l
 
 ```powershell
 python src/data_preparation.py
+```
+
+Tạo các tập đánh giá chuyên biệt (small32, small, OOD) từ test:
+
+```powershell
+python src/evaluation/make_test_partitions.py
 ```
 
 Cấu hình dataset được viết tại [configs/dataset.yaml](configs/dataset.yaml), trỏ đến `data/processed-data/`.
@@ -104,15 +156,6 @@ python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0
 # Huấn luyện P2 1024, batch 16 trên GPU 0 và 1
 python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 16 --device 0,1
 
-# Đánh giá baseline hoặc P2 trên test (script dùng batch 8)
-python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n/weights/best.pt"
-python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n_1024/weights/best.pt" --imgsz 1024
-python src/training/eval_baseline.py --weights "runs/detect/yolov8n_p2_1024_batch8_1/weights/best.pt" --imgsz 1024
-```
-
-`train_p2.py` khởi tạo P2 từ checkpoint baseline cục bộ; có thể truyền đường dẫn khác bằng `--weights`. Để chạy các ablation đã có mã:
-
-```powershell
 # P2 + Gaussian blur
 python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --blur
 
@@ -121,9 +164,22 @@ python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --
 
 # P2 + Gaussian blur + Wise-IoU v3
 python src/training/train_p2.py --imgsz 1024 --epochs 50 --batch 8 --device 0 --blur --wise-iou
+
+# Đánh giá trên test (script dùng batch 8)
+python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n_seed0/weights/best.pt"
+python src/training/eval_baseline.py --weights "runs/detect/baseline_yolov8n_1024_seed0/weights/best.pt" --imgsz 1024
+python src/training/eval_baseline.py --weights "runs/detect/yolov8n_p2_1024_seed0/weights/best.pt" --imgsz 1024
 ```
 
-Hai run P2-only đã hoàn thành; các biến thể blur/Wise-IoU ở trên là thí nghiệm tiếp theo, chưa có kết quả huấn luyện. Mặc định script dùng seed 0; truyền `--seed` để chạy thêm seed.
+Mặc định script dùng seed 0; truyền `--seed` để chạy thêm seed.
+
+## Đánh giá toàn bộ trên test, small32, OOD
+
+```powershell
+# Chạy đánh giá tất cả các mô hình trên mọi tập (test, small32, OOD)
+python src/evaluation/eval_models.py
+python src/evaluation/eval_images.py
+```
 
 ## Streamlit demo
 
@@ -131,7 +187,7 @@ Hai run P2-only đã hoàn thành; các biến thể blur/Wise-IoU ở trên là
 streamlit run app/main.py
 ```
 
-Ứng dụng hỗ trợ xử lý nhiều ảnh, video, chụp ảnh và camera thời gian thực. Mô hình mặc định là `runs/detect/baseline_yolov8n/weights/best.pt`; tải checkpoint P2 `.pt` trong sidebar để demo P2. Xem [app/README.md](app/README.md) để biết thêm về checkpoint và triển khai.
+Ứng dụng hỗ trợ xử lý nhiều ảnh, video, chụp ảnh và camera thời gian thực. Mô hình mặc định là `runs/detect/baseline_yolov8n_seed0/weights/best.pt`; tải checkpoint P2 `.pt` trong sidebar để demo P2. Xem [app/README.md](app/README.md) để biết thêm về checkpoint và triển khai.
 
 ## Kiểm tra
 
@@ -144,15 +200,23 @@ python -m unittest discover -s tests\training -v
 python -m compileall -q src app tests
 ```
 
-Các lệnh trên đã pass trong môi trường `.venv`: 49 tests và compile check. Chạy `unittest discover` tại thư mục `tests` hiện không tự tìm các test nằm trong thư mục con. `tests/model/test_baseline_model.py` là smoke script độc lập, không nằm trong 49 test tự động.
+Các lệnh trên đã pass trong môi trường `.venv`: 49 tests và compile check.
 
-## Việc nên làm tiếp theo
+## Tài liệu tham khảo
 
-1. **Chọn checkpoint bằng validation.** So sánh các run qua `results.csv`/validation, không chọn mô hình dựa vào test. Test P2 hiện tại đã được xem cho cả hai run; nếu cần kết quả cuối hoàn toàn độc lập sau khi chọn mô hình, cần tạo một tập holdout mới.
-2. **Đo tốc độ trên thiết bị mục tiêu.** Với ảnh đơn, dùng batch 1, warm-up và `imgsz` cố định; đo thời gian xử lý từ đầu đến cuối cùng tỷ lệ request hoàn thành trong 5 giây. Với video/camera, đo FPS hoặc thời gian mỗi frame. So sánh baseline và P2 trên cùng thiết bị.
-3. **Nghiệm thu app với checkpoint đã chọn.** Kiểm tra upload checkpoint P2, tên 52 lớp, ảnh/video/camera và trường hợp không có detection; chỉ đổi checkpoint mặc định sau khi xác nhận.
-4. **Hoàn tất ablation.** Huấn luyện P2 + blur, P2 + Wise-IoU và kết hợp cả hai với cùng dữ liệu/splits; chạy thêm seed nếu tài nguyên cho phép.
-5. **Đánh giá các trường hợp yếu.** Báo cáo precision/recall theo lớp, lớp hiếm và vật thể nhỏ; xây test robustness/OOD riêng, không dùng lại test hiện tại để tinh chỉnh.
-6. **Đồng bộ tài liệu.** `guide.md` vẫn mô tả môi trường CPU-only và P2/app như công việc tương lai; `tasks.md` chưa đánh dấu các run P2 hiện có. Cập nhật chúng và hoàn thiện báo cáo sau khi chốt benchmark/ablation.
+- Kết quả thực nghiệm chi tiết: [ket_qua_thuc_nghiem.md](ket_qua_thuc_nghiem.md)
+- Ma trận thí nghiệm: [exps/experiment_matrix.md](exps/experiment_matrix.md)
+- Tài liệu docs/: giới thiệu dự án, phương pháp, kết quả/hạn chế/hướng nghiên cứu tiếp theo
 
-Danh sách công việc chi tiết hiện nằm trong [tasks.md](tasks.md), nhưng cần đồng bộ lại với các run P2 và app hiện có.
+## Hạn chế
+
+1. Baseline chỉ có một seed, không tính được độ lệch chuẩn.
+2. Khởi tạo P2 từ COCO chỉ nạp được ≈50% tham số (baseline ≈98%).
+3. 50 epoch, nhiều run chưa hội tụ hoàn toàn.
+4. Tập small32 nhỏ (154 ảnh, 341 đối tượng), một số lớp rất ít mẫu.
+5. Tập OOD chỉ có một mức mờ (motion blur 15 px).
+6. Tập test đã được xem trong quá trình tuyển chọn run khám phá trước đó.
+7. Không có baseline phân loại ResNet-18/MobileNetV3 (theo proposal "Baseline 1").
+8. Latency đo bằng bước validate (batch 8), không phải latency đầu-cuối từng ảnh trên thiết bị triển khai.
+9. Exp 5 (Wise-IoU) là phần bổ sung, không có trong proposal.
+10. Tập `small` (1,5%) không phân biệt được vật thể nhỏ trong dataset này.
