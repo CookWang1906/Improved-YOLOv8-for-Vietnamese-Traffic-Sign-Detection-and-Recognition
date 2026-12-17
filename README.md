@@ -16,7 +16,7 @@
 | YOLOv8n-P2 | Đã huấn luyện 1024, 3 seed (0,1,2); có checkpoint và log test |
 | P2 + Gaussian Blur | Đã huấn luyện 1024, 3 seed; có checkpoint và log test |
 | P2 + Wise-IoU v3 | Đã huấn luyện 1024, 3 seed; có checkpoint và log test |
-| Streamlit | Xử lý ảnh, video, chụp ảnh và camera thời gian thực; demo được với checkpoint P2 |
+| Streamlit | Xử lý ảnh và video; demo được với checkpoint P2 |
 | Kiểm thử | 49 kiểm thử trong bốn thư mục test pass; `compileall` pass |
 
 ## Kết quả thực nghiệm chính
@@ -187,7 +187,7 @@ python src/evaluation/eval_images.py
 streamlit run app/main.py
 ```
 
-Ứng dụng hỗ trợ xử lý nhiều ảnh, video, chụp ảnh và camera thời gian thực. Mô hình mặc định là `runs/detect/baseline_yolov8n_seed0/weights/best.pt`; tải checkpoint P2 `.pt` trong sidebar để demo P2. Xem [app/README.md](app/README.md) để biết thêm về checkpoint và triển khai.
+Ứng dụng hỗ trợ xử lý nhiều ảnh và video. Mô hình mặc định là `runs/detect/baseline_yolov8n_seed0/weights/best.pt`; tải checkpoint P2 `.pt` trong sidebar để demo P2. Xem [app/README.md](app/README.md) để biết thêm về checkpoint và triển khai.
 
 ## Kiểm tra
 
