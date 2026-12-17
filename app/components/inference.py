@@ -15,7 +15,7 @@ MIN_DETECTION_CONFIDENCE = 0.05
 
 
 class InferenceEngine:
-    """Handles YOLOv8 inference on images, video frames, and camera input."""
+    """Handles YOLOv8 inference on images and video frames."""
 
     def __init__(self, model: YOLO, imgsz: int, conf: float, device: str):
         self.model = model

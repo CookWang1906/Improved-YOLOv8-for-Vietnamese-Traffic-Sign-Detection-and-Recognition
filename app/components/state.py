@@ -18,9 +18,6 @@ class AppState:
     KEY_IMAGE_UPLOAD_VERSION = "image_upload_version"
     KEY_VIDEO_UPLOAD_VERSION = "video_upload_version"
     KEY_MODEL_UPLOAD_VERSION = "model_upload_version"
-    KEY_CAMERA_IMAGES = "camera_images"
-    KEY_CAMERA_CAPTURE_VERSION = "camera_capture_version"
-    KEY_CAMERA_CAPTURE_ACTIVE = "camera_capture_active"
 
     DEFAULTS = {
         KEY_ALL_ROWS: [],
@@ -34,9 +31,6 @@ class AppState:
         KEY_IMAGE_UPLOAD_VERSION: 0,
         KEY_VIDEO_UPLOAD_VERSION: 0,
         KEY_MODEL_UPLOAD_VERSION: 0,
-        KEY_CAMERA_IMAGES: [],
-        KEY_CAMERA_CAPTURE_VERSION: 0,
-        KEY_CAMERA_CAPTURE_ACTIVE: True,
     }
 
     @classmethod
@@ -138,7 +132,6 @@ class AppState:
                 cls.KEY_IMAGE_UPLOAD_VERSION,
                 cls.KEY_VIDEO_UPLOAD_VERSION,
                 cls.KEY_MODEL_UPLOAD_VERSION,
-                cls.KEY_CAMERA_CAPTURE_VERSION,
             )
         }
         for key, default in cls.DEFAULTS.items():
@@ -152,7 +145,7 @@ class AppState:
         st.session_state["conf_select"] = cls.DEFAULTS[cls.KEY_CONF]
         st.session_state["mode_radio"] = "Hình ảnh"
 
-        for widget_key in ("video_sample", "camera_permission", "realtime_camera_permission", "realtime_camera_facing", "camera_capture_again"):
+        for widget_key in ("video_sample",):
             st.session_state.pop(widget_key, None)
 
     @classmethod
