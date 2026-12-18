@@ -1,0 +1,12 @@
+﻿params,gflops,run_id,mAP50,mAP50_95,precision,recall,latency_ms,log_file,exp_id,exp_name,arch,p2,blur,wise_iou,color,marker,seed
+3145100,8.7,baseline_yolov8n_1024_adamw,0.9586,0.7621,0.9149,0.9199,7.4,baseline_yolov8n_1024_adamw_test_log.txt,Exp 2,Baseline 1024,YOLOv8n,False,False,False,#ff7f0e,s,0
+3145100,8.7,baseline_yolov8n_640_adamw,0.9522,0.7358,0.9265,0.8994,3.2,baseline_yolov8n_640_adamw_test_log.txt,Exp 1,Baseline 640,YOLOv8n,False,False,False,#1f77b4,o,0
+3079104,13.9,yolov8n_p2_1024_seed0-2,0.942,0.7428,0.9146,0.8738,15.4,yolov8n_p2_1024_seed0_test_log.txt,Exp 3,P2 1024,YOLOv8n-P2,True,False,False,#2ca02c,^,0
+3079104,13.9,yolov8n_p2_1024_seed1,0.9539,0.7411,0.9108,0.856,15.2,yolov8n_p2_1024_seed1_test_log.txt,Exp 3,P2 1024,YOLOv8n-P2,True,False,False,#2ca02c,^,1
+3079104,13.9,yolov8n_p2_1024_seed2,0.9427,0.7484,0.892,0.8487,15.4,yolov8n_p2_1024_seed2_test_log.txt,Exp 3,P2 1024,YOLOv8n-P2,True,False,False,#2ca02c,^,2
+3079104,13.9,yolov8n_p2_blur_1024_seed0,0.9637,0.7497,0.8656,0.9302,15.8,yolov8n_p2_blur_1024_seed0_test_log.txt,Exp 4,P2 + Blur,YOLOv8n-P2,True,True,False,#d62728,v,0
+3079104,13.9,yolov8n_p2_blur_1024_seed1,0.9404,0.7477,0.9255,0.8646,15.9,yolov8n_p2_blur_1024_seed1_test_log.txt,Exp 4,P2 + Blur,YOLOv8n-P2,True,True,False,#d62728,v,1
+3079104,13.9,yolov8n_p2_blur_1024_seed2,0.9508,0.7558,0.8553,0.9218,15.6,yolov8n_p2_blur_1024_seed2_test_log.txt,Exp 4,P2 + Blur,YOLOv8n-P2,True,True,False,#d62728,v,2
+3079104,13.9,yolov8n_p2_wiou_v3_1024_seed0,0.9412,0.7479,0.8884,0.8848,15.3,yolov8n_p2_wiou_v3_1024_seed0_test_log.txt,Exp 5,P2 + Wise-IoU v3,YOLOv8n-P2,True,False,True,#9467bd,D,0
+3079104,13.9,yolov8n_p2_wiou_v3_1024_seed1,0.9428,0.7499,0.9078,0.852,15.2,yolov8n_p2_wiou_v3_1024_seed1_test_log.txt,Exp 5,P2 + Wise-IoU v3,YOLOv8n-P2,True,False,True,#9467bd,D,1
+3079104,13.9,yolov8n_p2_wiou_v3_1024_seed2,0.9512,0.7498,0.9256,0.8755,15.1,yolov8n_p2_wiou_v3_1024_seed2_test_log.txt,Exp 5,P2 + Wise-IoU v3,YOLOv8n-P2,True,False,True,#9467bd,D,2
