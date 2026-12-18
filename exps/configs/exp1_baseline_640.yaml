@@ -1,0 +1,48 @@
+exp_id: "Exp 1"
+name: "Baseline 640"
+description: "YOLOv8n baseline tại độ phân giải 640 - mốc tham chiếu proposal"
+research_questions: ["RQ3 (baseline tham chiếu)"]
+config:
+  model: "yolov8n.pt"
+  data: "configs/dataset.yaml"
+  imgsz: 640
+  epochs: 50
+  batch: 16
+  optimizer: "AdamW"
+  lr0: 0.01
+  momentum: 0.937
+  seed: 0
+  device: "0"
+  weights: null
+  pretrained: "COCO (yolov8n.pt)"
+  transfer_ratio: "349/355 (~98%)"
+run_names:
+  - "baseline_yolov8n_640_adamw"
+seeds: [0]
+num_runs: 1
+checkpoint_selection: "best.pt theo fitness = 0.1*mAP50 + 0.9*mAP50-95 trên validation"
+evaluation:
+  split: "test"
+  imgsz: 640
+  metrics: ["mAP50", "mAP50-95", "Precision", "Recall"]
+results:
+  test_mAP50_95: 0.7358
+  test_mAP50: 0.9522
+  test_precision: 0.9265
+  test_recall: 0.8994
+  small32_mAP50_95: 0.644
+  small32_recall: 0.839
+  ood_mAP50_95: 0.480
+  ood_mAP50: 0.6478
+  latency_ms: 3.2
+  params: 3145100
+  gflops: 8.7
+  best_epoch: 50
+  val_mAP50_95: 0.726
+status: "completed"
+log_files:
+  train: "results/logs/train/train_baseline_yolov8n_640_adamw_log.txt"
+  eval_test: "results/logs/eval/baseline_yolov8n_640_adamw_test_log.txt"
+  eval_summary: "results/logs/eval/eval_summary_log.txt"
+checkpoint: "runs/detect/baseline_yolov8n_640_adamw/weights/best.pt"
+manifest: "exps/manifests/baseline_yolov8n_640_adamw_args.yaml"

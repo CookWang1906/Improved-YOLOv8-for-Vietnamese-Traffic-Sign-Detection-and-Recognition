@@ -1,0 +1,26 @@
+{
+  "commit_hash": "unknown",
+  "dataset_yaml": "/kaggle/working/project/configs/dataset.yaml",
+  "dataset_yaml_sha256": "3c9df4761e5cdf63c0bef99ce77dd71d091849cbe2c5dd92c37b1fcd40fe245e",
+  "split_sha256": "9e1d39629f2e92a0ae91550cc019c24767b71e4013dd98bc6b27146043010d32",
+  "seed": 0,
+  "hyperparameters": {
+    "epochs": 50,
+    "imgsz": 1024,
+    "batch": 16,
+    "optimizer": "AdamW",
+    "lr0": 0.01,
+    "seed": 0,
+    "device": "0,1",
+    "workers": 8,
+    "blur": true,
+    "wise_iou": false
+  },
+  "device": "0,1",
+  "checkpoint_path": "/kaggle/working/project/runs/detect/yolov8n_p2_blur_1024_seed0/weights/best.pt",
+  "checkpoint_exists": true,
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "ultralytics": "8.4.244",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+}

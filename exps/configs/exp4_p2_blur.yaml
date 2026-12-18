@@ -1,0 +1,93 @@
+exp_id: "Exp 4"
+name: "P2 + Blur"
+description: "YOLOv8n-P2 với Gaussian Blur augmentation - ablation Blur (RQ2)"
+research_questions: ["RQ2 (Blur OOD, sạch vs OOD)"]
+config:
+  model: "configs/yolov8n-p2.yaml"
+  data: "configs/dataset.yaml"
+  imgsz: 1024
+  epochs: 50
+  batch: 16
+  optimizer: "AdamW"
+  lr0: 0.01
+  momentum: 0.937
+  seeds: [0, 1, 2]
+  device: "0,1"
+  weights: null
+  pretrained: "COCO (yolov8n.pt)"
+  transfer_ratio: "219/437 (~50%)"
+  p2_head: true
+  wise_iou: false
+  blur_augmentation: true
+  blur_kernel: 5
+  blur_sigma: [0.5, 1.5]
+run_names:
+  - "yolov8n_p2_blur_1024_seed0"
+  - "yolov8n_p2_blur_1024_seed1"
+  - "yolov8n_p2_blur_1024_seed2"
+seeds: [0, 1, 2]
+num_runs: 3
+checkpoint_selection: "best.pt theo fitness = 0.1*mAP50 + 0.9*mAP50-95 trên validation (mỗi seed riêng)"
+evaluation:
+  split: "test"
+  imgsz: 1024
+  metrics: ["mAP50", "mAP50-95", "Precision", "Recall"]
+results:
+  test_mAP50_95:
+    mean: 0.7511
+    std: 0.0041
+    values: [0.7497, 0.7477, 0.7558]
+  test_mAP50:
+    mean: 0.9516
+    std: 0.0117
+    values: [0.9637, 0.9404, 0.9508]
+  test_precision:
+    mean: 0.8821
+    std: 0.0374
+    values: [0.8656, 0.9255, 0.8553]
+  test_recall:
+    mean: 0.9055
+    std: 0.0347
+    values: [0.9302, 0.8646, 0.9218]
+  small32_mAP50_95:
+    mean: 0.6754
+    std: 0.0078
+    values: [0.6677, 0.6751, 0.6833]
+  small32_recall:
+    mean: 0.8775
+    std: 0.0515
+    values: [0.9145, 0.8115, 0.9064]
+  ood_mAP50_95:
+    mean: 0.2793
+    std: 0.0215
+    values: [0.2624, 0.3054, 0.2702]
+  ood_mAP50:
+    mean: 0.3760
+    std: 0.0317
+    values: [0.3538, 0.4141, 0.3601]
+  latency_ms: 15.4
+  params: 3079104
+  gflops: 13.9
+  best_epochs: [50, 50, 48]
+  val_mAP50_95:
+    mean: 0.7433
+    std: 0.0047
+status: "completed (3 seeds)"
+log_files:
+  train:
+    - "results/logs/train/train_yolov8n_p2_blur_1024_seed0_log.txt"
+    - "results/logs/train/train_yolov8n_p2_blur_1024_seed1_log.txt"
+    - "results/logs/train/train_yolov8n_p2_blur_1024_seed2_log.txt"
+  eval_test:
+    - "results/logs/eval/yolov8n_p2_blur_1024_seed0_test_log.txt"
+    - "results/logs/eval/yolov8n_p2_blur_1024_seed1_test_log.txt"
+    - "results/logs/eval/yolov8n_p2_blur_1024_seed2_test_log.txt"
+  eval_summary: "results/logs/eval/eval_summary_log.txt"
+checkpoints:
+  - "runs/detect/yolov8n_p2_blur_1024_seed0/weights/best.pt"
+  - "runs/detect/yolov8n_p2_blur_1024_seed1/weights/best.pt"
+  - "runs/detect/yolov8n_p2_blur_1024_seed2/weights/best.pt"
+manifests:
+  - "exps/manifests/yolov8n_p2_blur_1024_seed0_manifest.json"
+  - "exps/manifests/yolov8n_p2_blur_1024_seed1_manifest.json"
+  - "exps/manifests/yolov8n_p2_blur_1024_seed2_manifest.json"

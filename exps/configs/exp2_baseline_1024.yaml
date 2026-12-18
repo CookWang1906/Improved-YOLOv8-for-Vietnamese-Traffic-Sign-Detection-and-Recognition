@@ -1,0 +1,48 @@
+exp_id: "Exp 2"
+name: "Baseline 1024"
+description: "YOLOv8n baseline tại độ phân giải 1024 - đánh giá tác động độ phân giải"
+research_questions: ["RQ1 (tác động độ phân giải)", "RQ3 (baseline tham chiếu)"]
+config:
+  model: "yolov8n.pt"
+  data: "configs/dataset.yaml"
+  imgsz: 1024
+  epochs: 50
+  batch: 16
+  optimizer: "AdamW"
+  lr0: 0.01
+  momentum: 0.937
+  seed: 0
+  device: "0"
+  weights: null
+  pretrained: "COCO (yolov8n.pt)"
+  transfer_ratio: "349/355 (~98%)"
+run_names:
+  - "baseline_yolov8n_1024_adamw"
+seeds: [0]
+num_runs: 1
+checkpoint_selection: "best.pt theo fitness = 0.1*mAP50 + 0.9*mAP50-95 trên validation"
+evaluation:
+  split: "test"
+  imgsz: 1024
+  metrics: ["mAP50", "mAP50-95", "Precision", "Recall"]
+results:
+  test_mAP50_95: 0.7621
+  test_mAP50: 0.9586
+  test_precision: 0.9149
+  test_recall: 0.9199
+  small32_mAP50_95: 0.681
+  small32_recall: 0.869
+  ood_mAP50_95: 0.364
+  ood_mAP50: 0.5034
+  latency_ms: 7.4
+  params: 3145100
+  gflops: 8.7
+  best_epoch: 50
+  val_mAP50_95: 0.754
+status: "completed"
+log_files:
+  train: "results/logs/train/train_baseline_yolov8n_1024_adamw_log.txt"
+  eval_test: "results/logs/eval/baseline_yolov8n_1024_adamw_test_log.txt"
+  eval_summary: "results/logs/eval/eval_summary_log.txt"
+checkpoint: "runs/detect/baseline_yolov8n_1024_adamw/weights/best.pt"
+manifest: "exps/manifests/baseline_yolov8n_1024_adamw_args.yaml"

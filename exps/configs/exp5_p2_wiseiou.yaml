@@ -1,0 +1,92 @@
+exp_id: "Exp 5"
+name: "P2 + Wise-IoU v3"
+description: "YOLOv8n-P2 với Wise-IoU v3 loss - ablation Wise-IoU (RQ2, RQ3)"
+research_questions: ["RQ2 (Wise-IoU)", "RQ3 (Ablation Wise-IoU)"]
+config:
+  model: "configs/yolov8n-p2.yaml"
+  data: "configs/dataset.yaml"
+  imgsz: 1024
+  epochs: 50
+  batch: 16
+  optimizer: "AdamW"
+  lr0: 0.01
+  momentum: 0.937
+  seeds: [0, 1, 2]
+  device: "0,1"
+  weights: null
+  pretrained: "COCO (yolov8n.pt)"
+  transfer_ratio: "219/437 (~50%)"
+  p2_head: true
+  wise_iou: true
+  wise_iou_version: "v3"
+  blur_augmentation: false
+run_names:
+  - "yolov8n_p2_wiou_v3_1024_seed0"
+  - "yolov8n_p2_wiou_v3_1024_seed1"
+  - "yolov8n_p2_wiou_v3_1024_seed2"
+seeds: [0, 1, 2]
+num_runs: 3
+checkpoint_selection: "best.pt theo fitness = 0.1*mAP50 + 0.9*mAP50-95 trên validation (mỗi seed riêng)"
+evaluation:
+  split: "test"
+  imgsz: 1024
+  metrics: ["mAP50", "mAP50-95", "Precision", "Recall"]
+results:
+  test_mAP50_95:
+    mean: 0.7492
+    std: 0.0011
+    values: [0.7479, 0.7499, 0.7498]
+  test_mAP50:
+    mean: 0.9451
+    std: 0.0052
+    values: [0.9412, 0.9428, 0.9512]
+  test_precision:
+    mean: 0.9073
+    std: 0.0189
+    values: [0.8884, 0.9078, 0.9256]
+  test_recall:
+    mean: 0.8708
+    std: 0.0217
+    values: [0.8848, 0.8520, 0.8755]
+  small32_mAP50_95:
+    mean: 0.6749
+    std: 0.0103
+    values: [0.6849, 0.6644, 0.6753]
+  small32_recall:
+    mean: 0.8577
+    std: 0.0330
+    values: [0.8444, 0.8973, 0.8313]
+  ood_mAP50_95:
+    mean: 0.3054
+    std: 0.0161
+    values: [0.3218, 0.3048, 0.2896]
+  ood_mAP50:
+    mean: 0.4120
+    std: 0.0143
+    values: [0.4308, 0.4023, 0.4029]
+  latency_ms: 15.2
+  params: 3079104
+  gflops: 13.9
+  best_epochs: [50, 49, 48]
+  val_mAP50_95:
+    mean: 0.7413
+    std: 0.0120
+status: "completed (3 seeds) - bổ sung, không có trong proposal gốc"
+log_files:
+  train:
+    - "results/logs/train/train_yolov8n_p2_wiou_v3_1024_seed0_log.txt"
+    - "results/logs/train/train_yolov8n_p2_wiou_v3_1024_seed1_log.txt"
+    - "results/logs/train/train_yolov8n_p2_wiou_v3_1024_seed2_log.txt"
+  eval_test:
+    - "results/logs/eval/yolov8n_p2_wiou_v3_1024_seed0_test_log.txt"
+    - "results/logs/eval/yolov8n_p2_wiou_v3_1024_seed1_test_log.txt"
+    - "results/logs/eval/yolov8n_p2_wiou_v3_1024_seed2_test_log.txt"
+  eval_summary: "results/logs/eval/eval_summary_log.txt"
+checkpoints:
+  - "runs/detect/yolov8n_p2_wiou_v3_1024_seed0/weights/best.pt"
+  - "runs/detect/yolov8n_p2_wiou_v3_1024_seed1/weights/best.pt"
+  - "runs/detect/yolov8n_p2_wiou_v3_1024_seed2/weights/best.pt"
+manifests:
+  - "exps/manifests/yolov8n_p2_wiou_v3_1024_seed0_manifest.json"
+  - "exps/manifests/yolov8n_p2_wiou_v3_1024_seed1_manifest.json"
+  - "exps/manifests/yolov8n_p2_wiou_v3_1024_seed2_manifest.json"
