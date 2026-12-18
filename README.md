@@ -22,11 +22,10 @@
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Cài đặt](#cài-đặt)
 - [Chuẩn bị dữ liệu](#chuẩn-bị-dữ-liệu)
-- [Huấn luyện và đánh giá](#huấn-luyện-và-đánh-gía)
-- [Đánh giá toàn bộ trên test, small32, OOD](#đánh-gía-toàn-bộ-trên-test-small32-ood)
+- [Huấn luyện và đánh giá](#huấn-luyện-và-đánh-giá)
+- [Đánh giá toàn bộ trên test, small32, OOD](#đánh-giá-toàn-bộ-trên-test-small32-ood)
 - [Streamlit demo](#streamlit-demo)
 - [Kiểm tra](#kiểm-tra)
-- [Tài liệu tham khảo](#tài-liệu-tham-khảo)
 - [Hạn chế](#hạn-chế)
 
 ---
@@ -126,12 +125,21 @@
 │   ├── processed-data/  # train/val/test đã chuẩn hóa
 │   └── eval-partitions/ # small32, small, OOD (tạo bởi make_test_partitions.py)
 ├── docs/                # Tài liệu nghiên cứu và báo cáo
-├── exps/                # Ma trận thí nghiệm
-├── notebooks/           # EDA và data preparation
+├── exps/                # Thí nghiệm: ma trận, configs, manifests, summaries
+│   ├── experiment_matrix.md
+│   ├── README.md
+│   ├── configs/         # Cấu hình YAML từng experiment (Exp 1-5)
+│   ├── manifests/       # run_manifest.json & args.yaml từng run
+│   └── summaries/       # experiment_summary.csv/.md, ablation_summary.csv/.md
+├── notebooks/           # EDA, data preparation, experiment analysis
+│   ├── 01_eda_check.ipynb
+│   ├── 01_eda_statistics.ipynb
+│   ├── 02_data_preparation.ipynb
+│   └── 03_experiment_analysis.ipynb   # Biểu đồ, bảng, so sánh mô hình
 ├── results/
 │   ├── eda/             # Kết quả kiểm tra và thống kê dữ liệu
 │   ├── logs/            # Log huấn luyện/đánh giá
-│   └── figures/tables/  # Biểu đồ và bảng kết quả
+│   └── figures/         # Biểu đồ & bảng kết quả (12+ biểu đồ PNG/PDF + CSV/MD)
 ├── runs/
 │   ├── detect/          # Trọng số và output huấn luyện
 │   └── eval/            # Output đánh giá trên test/small32/OOD
@@ -139,7 +147,7 @@
 │   ├── data_preparation.py
 │   ├── evaluation/      # Mã đánh giá (make_test_partitions.py, eval_models.py, eval_images.py)
 │   └── training/        # Train/eval baseline và YOLOv8n-P2
-└── tests/               # Tests cho app, data, model và training
+├── tests/               # Tests cho app, data, model và training
 ```
 
 ---
@@ -222,6 +230,17 @@ python src/evaluation/eval_models.py
 python src/evaluation/eval_images.py
 ```
 
+Kết quả lưu tại: `runs/eval/`, `results/logs/eval/`, `runs/eval/summary_all_runs_all_sets.csv`.
+
+---
+
+## Tạo biểu đồ & bảng kết quả (Notebook 03)
+
+```powershell
+# Chạy notebook phân tích thực nghiệm để sinh figures vào results/figures/
+jupyter nbconvert --to notebook --execute notebooks/03_experiment_analysis.ipynb --output notebooks/03_experiment_analysis_executed.ipynb
+```
+
 ---
 
 ## Streamlit demo
@@ -249,14 +268,6 @@ Các lệnh trên đã pass trong môi trường `.venv`: 49 tests và compile c
 
 ---
 
-## Tài liệu tham khảo
-
-- Kết quả thực nghiệm chi tiết: [ket_qua_thuc_nghiem.md](ket_qua_thuc_nghiem.md)
-- Ma trận thí nghiệm: [exps/experiment_matrix.md](exps/experiment_matrix.md)
-- Tài liệu docs/: giới thiệu dự án, phương pháp, kết quả/hạn chế/hướng nghiên cứu tiếp theo
-
----
-
 ## Hạn chế
 
 1. Baseline chỉ có một seed, không tính được độ lệch chuẩn.
@@ -267,5 +278,4 @@ Các lệnh trên đã pass trong môi trường `.venv`: 49 tests và compile c
 6. Tập test đã được xem trong quá trình tuyển chọn run khám phá trước đó.
 7. Không có baseline phân loại ResNet-18/MobileNetV3 (theo proposal "Baseline 1").
 8. Latency đo bằng bước validate (batch 8), không phải latency đầu-cuối từng ảnh trên thiết bị triển khai.
-9. Exp 5 (Wise-IoU) là phần bổ sung, không có trong proposal.
-10. Tập `small` (1,5%) không phân biệt được vật thể nhỏ trong dataset này.
+9. Tập `small` (1,5%) không phân biệt được vật thể nhỏ trong dataset này.
