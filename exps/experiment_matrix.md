@@ -1,6 +1,6 @@
 # Ma trận thí nghiệm — Improved-YOLOv8 (Việt Nam traffic signs)
 
-Nguồn: `ket_qua_thuc_nghiem.md`. Tài liệu này khóa thiết kế thí nghiệm và ghi nhận kết quả cuối cùng. Không được thay đổi split/sau khi chạy để "làm đẹp" kết quả.
+Tài liệu này khóa thiết kế thí nghiệm và ghi nhận kết quả cuối cùng. Không được thay đổi split/sau khi chạy để "làm đẹp" kết quả.
 
 ## 1. Ma trận chi tiết (đã hoàn thành)
 
@@ -128,4 +128,3 @@ Kết quả lưu tại: `runs/eval/`, `results/logs/eval/`, `runs/eval/summary_a
 - Đánh giá baseline: `src/training/eval_baseline.py --weights "<checkpoint>" --imgsz 1024`.
 - Tạo tập đánh giá: `src/evaluation/make_test_partitions.py`.
 - Kết quả lưu tại: `runs/detect/`, `results/logs/`, `runs/eval/`.
-- Báo cáo chi tiết: `ket_qua_thuc_nghiem.md`.
